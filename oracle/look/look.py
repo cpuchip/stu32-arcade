@@ -7,6 +7,7 @@
 
 What each screen must say is written here by hand from docs/, never read from the game. On every screen, no text, key cap,
 star or small picture may leave the 400 x 240 screen or touch another."""
+import functools
 import sys
 
 W, H = 400, 240
@@ -36,16 +37,25 @@ ENDS = {'aim': 'ENTER PLAYS   C ENDS', 'land': 'ENTER PLAYS   C ENDS', 'snake': 
         'salvo': 'ENTER PLAYS   C ENDS', 'mines': 'ENTER PLAYS  0 SETTINGS  C ENDS'}
 MINES_BOARDS = 3
 # 3720, MOLES, CATCH: the title's (centre, row, px, the number's scale) a level, px a life, lives a level, the end's rows and
-# the star that marks the best there
+# the star that marks the best there, and the last score in marks on the title and at the end, worked out by hand
 KIDS = {
-    'moles': dict(title=[(74, 160, 116, 1), (200, 160, 116, 1), (326, 160, 116, 1)], life=12, lives=(0, 5, 3), over=(88, 112), w=140, mark=(120, 112)),
-    'catch': dict(title=[(74, 162, 116, 1), (200, 162, 116, 1), (326, 162, 116, 1)], life=16, lives=(0, 5, 3), over=(92, 112), w=140, mark=(120, 112)),
-    'rocks': dict(title=[(111, 152, 146, 2), (289, 152, 146, 2)], life=12, lives=(0, 3), over=(84, 110), w=160, digits=(1,)),
+    'moles': dict(last=(197, 271), title=[(74, 160, 116, 1), (200, 160, 116, 1), (326, 160, 116, 1)], life=12, lives=(0, 5, 3), over=(88, 112), w=140, mark=(120, 112)),
+    'catch': dict(last=(197, 271), title=[(74, 162, 116, 1), (200, 162, 116, 1), (326, 162, 116, 1)], life=16, lives=(0, 5, 3), over=(92, 112), w=140, mark=(120, 112)),
+    'rocks': dict(last=(294, 322), title=[(111, 152, 146, 2), (289, 152, 146, 2)], life=12, lives=(0, 3), over=(84, 110), w=160, digits=(1,)),
 }
 
 
 def tally_width(n):   # docs/3720.md: a star 25 (9 px), a group of five (12 px), a stroke (2 px)
     return n // 25 * 9 + n % 25 // 5 * 12 + n % 5 * 2
+
+
+@functools.lru_cache
+def last_marks(w, stars=30):
+    """the last score in marks: from the first whose marks don't fit in w px, or take more stars than 30, it is the number"""
+    n = 0
+    while tally_width(n + 1) <= w and (n + 1) // 25 <= stars:
+        n += 1
+    return n
 
 
 def screens(path):
@@ -130,13 +140,13 @@ def said(items, x0, x1, y):
     return v, 'tally', min((e[0] for e in ends), default=0), max((e[1] for e in ends), default=0)
 
 
-def score(items, v, x0, w, y, scale, digits, stars=30, centre=None, past=0):
+def score(items, v, x0, w, y, scale, digits, centre=None, past=0):
     """past: how far beyond its place to look, so what runs out of it is seen (a title's neighbour starts 10 px on)"""
     if centre is not None:
         x0 = centre - w // 2
     lo, hi = max(0, x0 - past), min(W, x0 + w + past)
     got = said(items, lo, hi, y)
-    form = scale if digits or v // 25 > stars or tally_width(v) > w else 'tally'
+    form = scale if digits or v > last_marks(w) else 'tally'
     if v == 0 and got[0] == 0:
         return
     if got[:2] != (v, form):
@@ -220,6 +230,8 @@ def main():
         return 0
     game, shown = sys.argv[1], screens(sys.argv[2])
     misses = [f'{name}: {m}' for name, items in shown for m in judge(game, name, items)]
+    if game in KIDS and KIDS[game]['last'] != (last_marks(KIDS[game]['title'][0][2]), last_marks(KIDS[game]['w'])):
+        misses.insert(0, 'the last score in marks is not the one worked out by hand')
     if [n for n, _ in shown] != expected(game):
         misses.insert(0, 'the screens shown are not the list expected')
     if misses:
@@ -227,9 +239,7 @@ def main():
         return 1
     edges = ''
     if game in KIDS:
-        ws = {'the title': KIDS[game]['title'][0][2], 'the end': KIDS[game]['w']}
-        edges = '; the last score before the first number: ' + ', '.join(
-            f'{next(v for v in CASES if tally_width(v) > w) - 1} on {n}' for n, w in ws.items())
+        edges = '; marks to %d on the title and to %d at the end, the number from there on' % KIDS[game]['last']
     print(f'{len(shown)} screens{edges}')
     return 0
 

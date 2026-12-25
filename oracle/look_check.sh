@@ -7,7 +7,7 @@
 #   B MOLES' title shows the keys 1 to 9 as they lie on the calculator;
 #   C LAND says why it crashed: the ship set down by the app's own step at V 19 and H 9 (lands), V 20 and H 10 (crashes),
 #     with negative speeds, each reason, and several at once in their order;
-#   E 3720, MOLES and CATCH show the whole score, marks while they fit and the number after: every score from 0 to 1,100
+#   E 3720, MOLES and CATCH show the whole score, marks as long as they all fit and the number from there on: every score from 0 to 1,100
 #     and three long ones, on the title, in play and at the end, on every level; MINES at 999, 1,000, 1,709, 99,999 and
 #     100,000 seconds on each board, on the title, in play and at both ends.
 # On every screen shown nothing may leave the screen or touch another text, key or picture.
@@ -96,9 +96,10 @@ plant E moles $M 's/    kids_score\(f, LS027_W - 4 - kids_score_width\(g->score,
 plant E rocks 3720/rocks_app.c 's/    kids_score\(f, LS027_W - 4 - kids_score_width\(g->score, w, 1\), 2, g->score, w, 1\);/    (void)w;\n        kids_tally(f, LS027_W - 4 - kids_tally_width(g->score), 2, g->score);/' "the old top line, 30 stars at most"
 plant E rocks 3720/rocks_app.c 's/        kids_score\(f, x - kids_score_width\(v, w, 2\) \/ 2, y, v, w, 2\);/        (void)w;\n        kids_tally(f, x - kids_tally_width(v) \/ 2, y, v);/' "the old title and end, a tally of any width"
 for g in moles catch rocks; do
-    plant E $g kids/kids_draw.h 's/kids_tally_width\(n\) <= w;/kids_tally_width(n) < w;/' "the number one score early"
-    plant E $g kids/kids_draw.h 's/kids_tally_width\(n\) <= w;/kids_tally_width(n) <= w + 2;/' "the number one score late"
-    plant E $g kids/kids_draw.h 's/n \/ 25 <= KIDS_STARS_MAX && //' "more stars than a tally draws"
+    plant E $g kids/kids_draw.h 's/ && \(q == 0 \|\| kids_tally_width\(q \* 25 - 1\) <= w\);/;/' "marks again after a number, as first built"
+    plant E $g kids/kids_draw.h 's/kids_tally_width\(n\) <= w &&/kids_tally_width(n) < w - 1 \&\&/' "the number early"
+    plant E $g kids/kids_draw.h 's/kids_tally_width\(n\) <= w &&/kids_tally_width(n) <= w + 2 \&\&/' "the number one score late"
+    plant E $g kids/kids_draw.h 's/q <= KIDS_STARS_MAX && //' "more stars than a tally draws"
 done
 plant E mines mines/mines_app.c 's/s < 99999 \? s : 99999/s < 999 ? s : 999/' "the old clock, stopped at 999"
 plant E mines mines/mines_app.c 's/s < 99999 \? s : 99999/s < 9999 ? s : 9999/' "the clock stopped at 9999"

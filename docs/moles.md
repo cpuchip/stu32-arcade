@@ -146,9 +146,10 @@ below is a rule, and the C and the model both follow it.
 
 **No words are needed to play.**
 - **The top line, 12 px:** in middle and full, a small mole for each life, at the left. The score at the right as 3720's tally:
-  strokes in groups of five, five groups folding into a star; at most 30 stars. Since 2026-12-25 a score whose marks don't all fit in their place
-  (clear of the lives here, 116 px under a title's picture, 140 px at the end) shows as its number instead, so what is
-  shown is always the score.
+  strokes in groups of five, five groups folding into a star; at most 30 stars. Since 2026-12-25 a score shows in marks as long as they all fit
+  in their place (clear of the lives here, 116 px under a title's picture, 140 px at the end) and as its number after that,
+  so what is shown is always the score. Once the number has come it stays: under a title's picture 197 is marks, 198 and on
+  a number.
 - **The field:** nine cells of 133 × 76 px under the top line, each with a hole drawn as a flat oval near its bottom.
   The mole is a 44 × 40 sprite in 1 bit that rises out of the hole over its 4 rising steps, shows dizzy stars over
   its head while bonked, and sinks back. A wrong key puffs 5 dots of dust over its hole for 4 steps, and in full for the

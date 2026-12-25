@@ -52,11 +52,14 @@ static inline void kids_tally(ls027_frame *f, int x, int y, uint32_t n)
         draw_line(f, x + 1, y, x + 1, y + 7, 1);
 }
 
-/* a score in w px: the tally while all of it fits, else the number, so what is shown is always the score. The number
- * is drawn at scale (1 is the tally's height). kids_score draws from x rightward; kids_score_width is what it takes */
+/* a score in w px: the tally as long as all of it fits, the number after that, so what is shown is always the score. A
+ * tally grows inside a star and from star to star, but 25 more can be narrower than 24 (a star for four groups and four
+ * strokes), so the widest tally one star below must fit too: once the number has come, it stays. The number is drawn at
+ * scale (1 is the tally's height). kids_score draws from x rightward; kids_score_width is what it takes */
 static inline int kids_tally_fits(uint32_t n, int w)
 {
-    return n / 25 <= KIDS_STARS_MAX && kids_tally_width(n) <= w;
+    uint32_t q = n / 25;
+    return q <= KIDS_STARS_MAX && kids_tally_width(n) <= w && (q == 0 || kids_tally_width(q * 25 - 1) <= w);
 }
 static inline const char *kids_digits(char *end, uint32_t n)
 {

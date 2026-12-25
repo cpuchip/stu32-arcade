@@ -111,8 +111,9 @@ below is a rule, and the C and the model both follow it.
 
 **No words are needed to play.**
 - **The top line:** in middle and full, a small basket for each life, at the left; the catches at the right as 3720's
-  tally. Since 2026-12-25 a score whose marks don't all fit in their place (clear of the lives here, 116 px under a
-  title's picture, 140 px at the end) shows as its number instead, so what is shown is always the score.
+  tally. Since 2026-12-25 a score shows in marks as long as they all fit in their place (clear of the lives here, 116 px
+  under a title's picture, 140 px at the end) and as its number after that, so what is shown is always the score. Once the
+  number has come it stays: under a title's picture 197 is marks, 198 and on a number.
 - **The field:** the basket's outline with a weave of two lines, drawn over its mouth only (bx + 4 to bx + 43, its
   sides slanting in), so the basket a player sees is the part that catches; 5-point stars; a caught star flashes a
   ring of dots over the basket for 4 steps; a missed star in gentle blinks at the bottom of the screen for 4 steps.
