@@ -111,18 +111,20 @@ below is a rule, and the C and the model both follow it.
 
 **No words are needed to play.**
 - **The top line:** in middle and full, a small basket for each life, at the left; the catches at the right as 3720's
-  tally, with no more stars than fit beside the lives (from about 750 catches with five lives left).
+  tally. Since 2026-12-25 a score whose marks don't all fit in their place (clear of the lives here, 116 px under a
+  title's picture, 140 px at the end) shows as its number instead, so what is shown is always the score.
 - **The field:** the basket's outline with a weave of two lines, drawn over its mouth only (bx + 4 to bx + 43, its
   sides slanting in), so the basket a player sees is the part that catches; 5-point stars; a caught star flashes a
   ring of dots over the basket for 4 steps; a missed star in gentle blinks at the bottom of the screen for 4 steps.
 - **The title:** the name, and three framed pictures, 120 px wide: gentle (one slow star), middle (two stars and five
   small baskets) and full (several stars and three small baskets), with 1, 2 or 3 small stars under each so the
   level can be counted, the chosen one in a thick frame; the 4 and 6 keycaps with arrows; the ENTER keycap blinking;
-  each level's best as a tally, at most 12 stars wide under its picture (a best of 300 or more shows the stars that
-  fit, then the rest). The title opens on gentle; after the end, ENTER starts the same level again.
+  a C keycap with ENDS, for the grown-up beside the player (since 2026-12-25); each level's best under its picture once
+  there is one. The title opens on gentle; after the end, ENTER starts the same level again.
 - **The end (middle and full):** this game's tally and the best, and after 0.5 s the ENTER keycap blinking.
 
-**What still carries words or digits:** the name on the title and the keycap legends (4, 6, SOFT1, SOFT6, ENTER).
+**What still carries words or digits:** the name on the title and the keycap legends (4, 6, C, ENTER), ENDS beside C, and a
+score too long for its marks.
 
 **Sound.** Notes are Hz/ms, 0 a rest. Each tick, the steps it ran are taken together, and one plays:
 1. the end: 392/120 0/40 330/120 0/40 262/300, a tune of 620 ms;

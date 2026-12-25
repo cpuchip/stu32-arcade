@@ -10,7 +10,7 @@ BABAL_SRC := $(wildcard games/babal/core/*.c)
 BABAL_OBJ := $(BABAL_SRC:%.c=$(BUILD)/%.o)
 CARGO ?= $(shell command -v cargo || echo $(HOME)/.cargo/bin/cargo)
 
-.PHONY: all test oracle ref clean frames apphost appcheck driftcheck sdkcheck aimcheck landcheck snakecheck minescheck salvocheck rockscheck molescheck catchcheck
+.PHONY: all test oracle ref clean frames apphost appcheck driftcheck sdkcheck aimcheck landcheck snakecheck minescheck salvocheck rockscheck molescheck catchcheck lookcheck
 
 # The firmware's font and frame/app headers, read-only at FIRMWARE_PIN, exported with git archive
 # from a local clone (FIRMWARE_REPO), never built in it.
@@ -116,3 +116,7 @@ oracle: all ref
 
 clean:
 	rm -rf $(BUILD)
+
+# What the games' screens say: the way out, the keys, why LAND crashed, whole scores and times (Michael's A451), plants
+lookcheck: $(FW)/.pin
+	oracle/look_check.sh

@@ -60,7 +60,8 @@ runs into its own body. It speeds up as it eats. The score is the food eaten. A 
   as 8 × 8 squares, the head as an 8 × 8 outline with a dot, the food as a hollow diamond 7 px across.
 - At death: GAME OVER with the score and the best; at the win: FULL, the same. ENTER at least 0.5 s after the end
   (by the key's own time) plays again; ENTER during play does nothing.
-- The title: SNAKE, the mode and its keys, how to change it (4 or 6 there), and the best once there is one.
+- The title: SNAKE, the mode and its keys, how to change it (4 or 6 there), ENTER PLAYS and C ENDS (since 2026-12-25),
+  and the best once there is one.
 - Sound: a short beep for each food (660 Hz, 30 ms), but the food that fills the grid plays the win's tune instead;
   a falling tune at death (392, 330, 262 Hz), a rising one at the win (523, 659, 784, 1047 Hz).
 

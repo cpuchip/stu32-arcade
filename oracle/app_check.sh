@@ -58,6 +58,12 @@ check "$ROOT/build/apphost" "$B/run" || ok=0
 far=$(cat "$B"/run/*.app 2>/dev/null | grep -o ' row=[0-9]*' | cut -d= -f2 | sort -n | tail -1)
 if [ "${far:-0}" -ge 110 ]; then echo "  the furthest game reaches row $far (rows made ahead are played)"
 else echo "  RED: no game passes row 110 (furthest ${far:-none}): rows made ahead go untested"; ok=0; fi
+# The same for the saved best (docs/stage2.md): some game must be left below the highest score it showed, and some must fall,
+# catch up and finish. The host fails on either if the score kept is not the highest shown.
+left=$(cat "$B"/run/*.err 2>/dev/null | grep -oE '[0-9]+ left below' | awk '{n += $1} END {print n + 0}')
+caught=$(cat "$B"/run/*.err 2>/dev/null | grep -oE '[0-9]+ finished after a fall' | awk '{n += $1} END {print n + 0}')
+if [ "$left" -ge 1 ] && [ "$caught" -ge 1 ]; then echo "  $left games left below their highest score and $caught finished after a fall: the highest shown was kept"
+else echo "  RED: $left games left below their highest, $caught finished after a fall: the saved best goes untested"; ok=0; fi
 
 # The same harness under ASan and UBSan (no recovery): undefined behaviour fails the gate.
 echo "== under ASan and UBSan"
@@ -111,7 +117,12 @@ PLANTS=(
     "babal_app.c|s/            if (b > 0)/            if (b > 1)/|a first-format best of 1 dropped"
     # Abacus's ruling (#4640): babalgame's best over all skills, its "New record!", its list
     "babal_app.c|s/bb_player_set_best_score(\&c->player, best_score(c));/bb_player_set_best_score(\&c->player, c->n_scores \&\& c->scores[0].skill == c->skill ? best_score(c) : 0);/|the best per skill again"
-    "babal_app.c|/    if (c->state == BABAL_PLAY \&\& !c->score_saved) {/,/^    }/s/add_score(c, bb_player_score(\&c->player), c->skill);/(void)0;/|an unfinished game's score dropped on leaving"
+    "babal_app.c|/    if (c->state == BABAL_PLAY \&\& !c->score_saved) {/,/^    }/s/add_score(c, c->player.points_counter.best_current_score, c->skill);/(void)0;/|an unfinished game's score dropped on leaving"
+    # Michael's page of 2026-12-25 (A451): E, the original's rule put back; D and A, the old title's words
+    "babal_app.c|/    if (c->state == BABAL_PLAY \&\& !c->score_saved) {/,/^    }/s/c->player.points_counter.best_current_score/bb_player_score(\&c->player)/|leaving after a fall saves the lower score, the original's rule"
+    "babal_app.c|s/\"STEER TO ROLL   THE BAR IS TIME\"/\"\"/|the old title, no word on how to go or the bar"
+    "babal_app.c|s/STEER TO ROLL   THE BAR IS TIME/STEER TO ROLL                  /|the bar not named"
+    "babal_app.c|s/4 6 SKILL  ENTER PLAYS  C ENDS/4 6 SKILL   ENTER PLAYS/|the old help line, no way out in it"
     "babal_app.c|s/while (at > 0 \&\& c->scores\[at - 1\].points < points)/while (at > 0 \&\& c->scores[at - 1].points > points)/|the list kept lowest first"
     "babal_app.c|s/ \&\& (int32_t)get32(e) > (int32_t)get32(e - 5)))/ \&\& 0))/|a save with scores out of order taken"
 )

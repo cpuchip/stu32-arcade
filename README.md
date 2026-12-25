@@ -29,6 +29,7 @@ copies of the sources, and each must turn its check red.
     make test          Babal's own tests (babalcore's unit and doc tests, ported)
     make oracle        Babal against the original Rust, byte for byte (needs cargo)
     make aimcheck      AIM; likewise landcheck, snakecheck, minescheck
+    make lookcheck     what the games' screens say: the way out, the keys, whole scores and times
     make appcheck      the Babal app against babalcore, end to end
     make sdkcheck      the drawing library against a per-pixel reference
     make wasmcheck     Babal built as WebAssembly against Babal native (needs the variables below)

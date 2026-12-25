@@ -242,8 +242,8 @@ static void draw_play(ls027_frame *f, const catch_ctx *c)
     draw_fill(f, 0, 0, LS027_W, CATCH_TOP, DRAW_LIGHT);
     for (int i = 0; i < g->lives; i++)
         basket(f, 4 + 16 * i, 2, 13, 7);
-    uint32_t score = kids_tally_fit(g->score, LS027_W - 12 - 16 * g->lives);   /* clear of the lives */
-    kids_tally(f, LS027_W - 4 - kids_tally_width(score), 2, score);
+    int w = LS027_W - 12 - 16 * g->lives;   /* clear of the lives */
+    kids_score(f, LS027_W - 4 - kids_score_width(g->score, w, 1), 2, g->score, w, 1);
     draw_line(f, 0, CATCH_TOP - 1, LS027_W - 1, CATCH_TOP - 1, 1);
 }
 
@@ -263,9 +263,8 @@ static void draw_title(ls027_frame *f, const catch_ctx *c)
         for (int i = 0; i < (m == CATCH_MIDDLE ? 5 : m == CATCH_FULL ? 3 : 0); i++)
             basket(f, x + 6 + 16 * i, 70, 13, 7);
         kids_marks(f, x + 60, 150, m + 1);
-        uint32_t best = kids_tally_fit(c->best[m], 116);
-        if (best)
-            kids_tally(f, x + 60 - kids_tally_width(best) / 2, 162, best);
+        if (c->best[m])
+            kids_score(f, x + 60 - kids_score_width(c->best[m], 116, 1) / 2, 162, c->best[m], 116, 1);
     }
     int x = 150;
     x += kids_keycap(f, x, 176, "4", 1) + 10;
@@ -274,6 +273,7 @@ static void draw_title(ls027_frame *f, const catch_ctx *c)
     kids_arrow(f, x, 182, 1);
     x += 10;
     kids_keycap(f, x, 176, "6", 1);
+    kids_c_ends(f, 36, 206);
     if (c->now / 500 % 2 == 0)
         kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 206, "ENTER", 1);
 }
@@ -292,9 +292,9 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         draw_fill(f, 80, 56, 240, 112, DRAW_LIGHT);
         draw_frame_rect(f, 80, 56, 240, 112, 1);
         basket(f, 176, 66, 48, 14);
-        kids_tally(f, 200 - kids_tally_width(c->g.score) / 2, 92, c->g.score);
+        kids_score(f, 200 - kids_score_width(c->g.score, 140, 2) / 2, 92, c->g.score, 140, 2);
         draw_blit(f, 120, 112, KIDS_STAR, 7, 7, DRAW_OR);   /* the best, beside a star */
-        kids_tally(f, 200 - kids_tally_width(best) / 2, 112, best);
+        kids_score(f, 200 - kids_score_width(best, 140, 2) / 2, 112, best, 140, 2);
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
     }

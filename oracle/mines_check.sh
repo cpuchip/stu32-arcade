@@ -277,7 +277,7 @@ app_plant winsloop 's/    for \(int i = 0; i < RECORDS; i\+\+\)\n        if \(ge
 app_plant setzero 's/        else if \(key == APP_KEY_ENTER\)\n            c->state = TITLE;/        else if (key == APP_KEY_ENTER || key == APP_KEY_0)\n            c->state = TITLE;/' settings "0 leaving the settings page"
 app_plant flagone 's/        \} else if \(key == APP_KEY_0\) \{\n            mines_flag/        } else if (key == APP_KEY_0 || key == APP_KEY_1) {\n            mines_flag/' loadset "1 flagging in a game"
 app_plant dealheld 's/            c->state = DEALING;\n            c->held = 0;/            c->state = DEALING;/' hard "a held key repeating after the deal it was held across"
-app_plant nocap999 's/    return \(int32_t\)\(s < 999 \? s : 999\);/    return (int32_t)s;/' quiet "the top line's time past 999 s"
+app_plant cap999 's/s < 99999 \? s : 99999/s < 999 ? s : 999/' quiet "the top line's time stopped at 999 s"
 app_plant flaggone 's/    if \(lost && \(st & MINES_MINE\) && !\(st & MINES_FLAG\)\) \{/    if (lost \&\& (st \& MINES_MINE)) {/' instant "a flag on a mine hidden at a loss"
 
 [ "$ok" = 1 ] && echo "minescheck: GREEN" || { echo "minescheck: RED"; exit 1; }

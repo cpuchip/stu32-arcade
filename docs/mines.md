@@ -109,8 +109,8 @@ These rules only ever draw true conclusions, so a board it clears is one a playe
 ## The settings (rev 2)
 
 The title shows MINES, the keys, the board chosen (for example `MEDIUM 16 X 16, 40 MINES`) and under it the rules
-(`EVERY BOARD NEEDS NO GUESS`, or `CLASSIC RULES: A BOARD MAY NEED A GUESS`), `ENTER PLAYS   0 SETTINGS`, and the best
-for that board and rule once there is one. 0 on the title, or after the end
+(`EVERY BOARD NEEDS NO GUESS`, or `CLASSIC RULES: A BOARD MAY NEED A GUESS`), `ENTER PLAYS  0 SETTINGS  C ENDS` (C ENDS since
+2026-12-25), and the best for that board and rule once there is one. 0 on the title, or after the end
 (once ENTER would play again), opens the settings page:
 
 | row | values | shown as |
@@ -129,8 +129,9 @@ apply to everything, and its key click is the framework's, so it is not affected
 ## The screen (400 × 240, draw.h only)
 
 - The top line, 20 px: the mines left (N minus the flags), the time in seconds, and BEST (this board and rule's).
-  During the deal, DEALING in place of the mines left **(rev 2)**. The time and the best show at most 999 s, so the
-  three never meet; the kept best is the whole time in ms **(rev 2)**.
+  During the deal, DEALING in place of the mines left **(rev 2)**. The time and the best show the real seconds up
+  to 99,999, over a day, and the three still never meet (they stopped at 999 until 2026-12-25, so a slow board's best
+  read 999); the kept best is the whole time in ms **(rev 2)**.
 - The field: cells of the board's size from its origin (the table above). A closed cell is a raised square (an
   outline on a half shade); an opened one is light, with its number centred (nothing for 0); a flag is a small
   pennant on a closed cell; a mine is a dark dot. The cursor is a 2 px frame around its cell. The pennant, the dot and

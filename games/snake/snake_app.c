@@ -215,7 +215,7 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
                                            : "8 2 4 6 GO UP, DOWN, LEFT, RIGHT");
         centred(f, 134, 1, "4 OR 6 HERE CHANGES THE KEYS");
         centred(f, 156, 1, "EAT, GROW, AND KEEP OFF THE WALLS AND YOURSELF");
-        centred(f, 176, 2, "ENTER PLAYS");
+        centred(f, 176, 2, "ENTER PLAYS   C ENDS");
         if (c->best > 0) {
             label(t, "BEST ", c->best);
             centred(f, 204, 2, t);

@@ -189,6 +189,9 @@ static int games;
 static uint64_t seeds[256];
 static int32_t best_before; /* the best for this game's skill when it started */
 static uint32_t done_at;    /* when the finish screen came up */
+static int32_t highest;     /* the highest score this game's frames have shown */
+static bool wound_back;     /* a frame of this game showed less than one before it: a fall */
+static int left_low, finished_after_fall; /* games left below their highest; games finished after a fall */
 
 static void fail(int code, const char *fmt, ...)
 {
@@ -228,19 +231,20 @@ static void expected_frame(void)
     char text[32];
     if (ctx.state == BABAL_TITLE) {
         memset(&want, 0, sizeof want);
-        ref_text(&want, centred(5, 6), 30, 6, "BABAL");
+        ref_text(&want, centred(5, 6), 14, 6, "BABAL");
         /* abacus decision 62, (b) as ruled (#4802): the author under the logo, the repo above the help */
-        ref_text(&want, centred((int)strlen("by Christian Mauduit"), 2), 84, 2, "by Christian Mauduit");
+        ref_text(&want, centred((int)strlen("by Christian Mauduit"), 2), 66, 2, "by Christian Mauduit");
         snprintf(text, sizeof text, "< %s >", SKILL_NAMES[ctx.skill]);
-        ref_text(&want, centred((int)strlen(text), 3), 110, 3, text);
+        ref_text(&want, centred((int)strlen(text), 3), 92, 3, text);
         if (spec_best() > 0) {
             number(text, "BEST ", spec_best());
-            ref_text(&want, centred((int)strlen(text), 2), 150, 2, text);
+            ref_text(&want, centred((int)strlen(text), 2), 124, 2, text);
         }
-        ref_text(&want, centred((int)strlen("gitlab.com/liberecofr/babal"), 2), 172, 2, "gitlab.com/liberecofr/babal");
-        ref_text(&want, centred(23, 2), 196, 2, "4 6 SKILL   ENTER PLAYS");
-        ref_text(&want, centred(64, 1), 218, 1, "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER");
-        ref_text(&want, centred(6, 1), 228, 1, "C ENDS");
+        ref_text(&want, centred((int)strlen("gitlab.com/liberecofr/babal"), 2), 146, 2, "gitlab.com/liberecofr/babal");
+        /* Michael's page of 2026-12-25 (A451), A and D: how to leave in the help's size, how to go, what the bar is */
+        ref_text(&want, centred(30, 2), 172, 2, "4 6 SKILL  ENTER PLAYS  C ENDS");
+        ref_text(&want, centred(31, 2), 194, 2, "STEER TO ROLL   THE BAR IS TIME");
+        ref_text(&want, centred(64, 1), 220, 1, "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER");
         return;
     }
     const bb_player *p = &ctx.player;
@@ -250,6 +254,9 @@ static void expected_frame(void)
         hud.message = seen_high ? "New record!" : "Game over";
         hud.score = finish_score;
     }
+    if (hud.score > highest)
+        highest = hud.score;
+    wound_back |= hud.score < highest;
     ref_render(&want, &ctx.level, p, &hud);
     if (ctx.state == BABAL_DONE) { /* the list: "N. skill - points", centred on a light box */
         for (int y = 128; y < 128 + 18 * 5 + 6; y++)
@@ -325,6 +332,8 @@ static void game_started(int key, int skill_before)
         game_no++;
     best_before = spec_best();
     seen_high = false;
+    highest = 0;
+    wound_back = false;
     char path[512];
     snprintf(path, sizeof path, "%s.g%d.oracle", prefix, game_no);
     if (!recording)
@@ -450,6 +459,9 @@ static void replay(FILE *in, const uint8_t *save, uint32_t n, bool record)
                 if (ctx.final_score != finish_score || ctx.new_record != seen_high)
                     fail(5, "the finish: score %d (app %d), a high-score event %s (app's record %d)", finish_score,
                          ctx.final_score, seen_high ? "came" : "did not come", ctx.new_record);
+                if (finish_score != highest)
+                    fail(5, "the finish saved %d, and the highest score shown was %d", finish_score, highest);
+                finished_after_fall += wound_back;
                 spec_compare("the finish");
                 done_at = clock_ms;
                 if (games == 1 && first_score < 0) {
@@ -462,7 +474,8 @@ static void replay(FILE *in, const uint8_t *save, uint32_t n, bool record)
     }
     if (ctx.state == BABAL_PLAY) {
         check_windows();
-        spec_add(bb_player_score(&ctx.player), ctx.skill); /* left unfinished: its score is kept */
+        left_low += bb_player_score(&ctx.player) < highest;
+        spec_add(highest, ctx.skill); /* left unfinished: the highest score it showed is kept (Michael, A451, E) */
     }
     /* leaving the app: the save, decoded as the spec lays it out, and loaded back into a fresh ctx */
     uint8_t s[APP_SAVE_SIZE];
@@ -574,9 +587,9 @@ int main(int argc, char **argv)
             fail(5, "the tie replay scored %d, not %d", first_score, want_score);
     }
     fprintf(stderr, "apphost: %d games, %" PRIu64 " frames checked against the reference, %" PRIu64
-            " tones (%d games, %" PRIu64 " frames from no save); tie replay %s; ctx %u bytes\n", recorded_games,
+            " tones (%d games, %" PRIu64 " frames from no save); tie replay %s; %d left below their highest, %d finished after a fall; ctx %u bytes\n", recorded_games,
             recorded_frames, recorded_tones, session_a_games, frames_a,
-            first_score >= 0 ? "done" : "skipped (game 1 did not finish)", app->ctx_size);
+            first_score >= 0 ? "done" : "skipped (game 1 did not finish)", left_low, finished_after_fall, app->ctx_size);
     fclose(frames);
     return 0;
 }

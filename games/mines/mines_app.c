@@ -333,9 +333,9 @@ static uint32_t seconds(const mines_ctx *c)
     return ((c->state == PLAY ? c->now : c->t_end) - c->t0) / 1000;
 }
 
-static int32_t shown(uint32_t s) /* the top line shows at most 999 s, so its three parts never meet */
+static int32_t shown(uint32_t s) /* five digits is over a day, and still leaves the top line's three parts apart */
 {
-    return (int32_t)(s < 999 ? s : 999);
+    return (int32_t)(s < 99999 ? s : 99999);
 }
 
 static int px(int v, int s) /* revision 1's 16 px drawing, scaled to a cell of s */
@@ -456,7 +456,7 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         join(t, LOOK[c->board].name, " ", LOOK[c->board].size);
         centred(f, 126, 1, t);
         centred(f, 140, 1, c->classic ? "CLASSIC RULES: A BOARD MAY NEED A GUESS" : "EVERY BOARD NEEDS NO GUESS");
-        centred(f, 164, 2, "ENTER PLAYS   0 SETTINGS");
+        centred(f, 164, 2, "ENTER PLAYS  0 SETTINGS  C ENDS");
         const record *r = &c->rec[c->board * 2 + c->classic];
         if (r->best) {
             label(t, "BEST ", shown(r->best / 1000));

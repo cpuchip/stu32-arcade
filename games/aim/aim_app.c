@@ -313,7 +313,7 @@ static void aim_draw(void *ctx, ls027_frame *f)
         centred(f, 0, LS027_W, 40, 7, "AIM", 1);
         centred(f, 0, LS027_W, 110, 2, "FOUR TILES TO THE TARGET, IN RPN", 1);
         centred(f, 0, LS027_W, 136, 2, "8 ENTER 3 \xd7 MAKES 24", 1);
-        centred(f, 0, LS027_W, 176, 2, "ENTER PLAYS", 1);
+        centred(f, 0, LS027_W, 176, 2, "ENTER PLAYS   C ENDS", 1);
         if (c->best) {
             put_num(put_str(t, "BEST STREAK "), c->best);
             centred(f, 0, LS027_W, 204, 2, t, 1);

@@ -146,7 +146,9 @@ below is a rule, and the C and the model both follow it.
 
 **No words are needed to play.**
 - **The top line, 12 px:** in middle and full, a small mole for each life, at the left. The score at the right as 3720's tally:
-  strokes in groups of five, five groups folding into a star; at most 30 stars.
+  strokes in groups of five, five groups folding into a star; at most 30 stars. Since 2026-12-25 a score whose marks don't all fit in their place
+  (clear of the lives here, 116 px under a title's picture, 140 px at the end) shows as its number instead, so what is
+  shown is always the score.
 - **The field:** nine cells of 133 × 76 px under the top line, each with a hole drawn as a flat oval near its bottom.
   The mole is a 44 × 40 sprite in 1 bit that rises out of the hole over its 4 rising steps, shows dizzy stars over
   its head while bonked, and sinks back. A wrong key puffs 5 dots of dust over its hole for 4 steps, and in full for the
@@ -154,14 +156,16 @@ below is a rule, and the C and the model both follow it.
 - **The title:** the name, and three framed pictures, 120 px wide: gentle (one mole up), middle (one mole up and
   five small lives) and full (two moles, one half out, and three small lives), with 1, 2 or 3 small stars under each
   so the level can be counted, the chosen one in a thick frame; the 4 and 6 keycaps with arrows (they
-  pick); the 0 keycap with a small mole and, when the digits are on, a 7 beside it; the ENTER keycap blinking, and each level's best as a tally once there is one, at most 12 stars wide under its picture (a best
-  of 300 or more shows the stars that fit, then the rest). The title opens on gentle; after the end,
+  pick); the 0 keycap with a small mole and, when the digits are on, a 7 beside it; the ENTER keycap blinking, and each level's best once there is one, under its picture. Since 2026-12-25 it also shows the nine keys that
+  hit, 7 8 9 over 4 5 6 over 1 2 3 as the calculator has them, with a small mole and HIT beside them, and a C keycap with
+  ENDS, for the grown-up beside the player. The title opens on gentle; after the end,
   ENTER starts the same level again.
 - **The end (middle and full):** every mole drawn down in its hole (the rules leave some sinking; the screen shows them gone), this game's tally and the best, and after 0.5 s (by the key's time) the ENTER
   keycap blinking.
 
-**What still carries words or digits:** the name on the title, the keycap legends (0, ENTER, matched by shape), and
-the digits on the moles when that option is on, which is the point of it.
+**What still carries words or digits:** the name on the title, the keycap legends (0 to 9, C, ENTER, matched by shape),
+HIT and ENDS, a score too long for its marks, and the digits on the moles when that option is on, which is the point of
+it.
 
 **Sound.** Notes are Hz/ms, 0 a rest. Each tick, the steps it ran are taken together, and one plays:
 1. the end: 392/120 0/40 330/120 0/40 262/300, a tune of 620 ms;

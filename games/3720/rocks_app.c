@@ -322,20 +322,21 @@ static void draw_play(ls027_frame *f, const rocks_ctx *c)
         number(t, g->score);
         draw_text(f, LS027_W - 4 - draw_text_width(t, 1), 2, 1, t, 1);
     } else {
-        kids_tally(f, LS027_W - 4 - kids_tally_width(g->score), 2, g->score);
+        int w = LS027_W - 12 - 12 * g->ships;   /* clear of the ships */
+        kids_score(f, LS027_W - 4 - kids_score_width(g->score, w, 1), 2, g->score, w, 1);
     }
     draw_line(f, 0, ROCKS_TOP - 1, LS027_W - 1, ROCKS_TOP - 1, 1);
 }
 
-/* a score as its mode shows it: a tally in gentle, digits in full, centred on x */
-static void score_at(ls027_frame *f, int x, int y, bool full, uint32_t v)
+/* a score as its mode shows it: a tally in gentle while it fits in w, digits in full, centred on x */
+static void score_at(ls027_frame *f, int x, int y, int w, bool full, uint32_t v)
 {
     char t[16];
     if (full) {
         number(t, v);
         draw_text(f, x - draw_text_width(t, 2) / 2, y, 2, t, 1);
     } else {
-        kids_tally(f, x - kids_tally_width(v) / 2, y, v);
+        kids_score(f, x - kids_score_width(v, w, 2) / 2, y, v, w, 2);
     }
 }
 
@@ -354,7 +355,7 @@ static void draw_title(ls027_frame *f, const rocks_ctx *c)
             rock_at(f, x + 100, 96, 24, 0);
         }
         if (c->best[m])
-            score_at(f, x + 75, 152, m, c->best[m]);
+            score_at(f, x + 75, 152, 146, m, c->best[m]);
     }
     int x = 52;
     x += kids_keycap(f, x, 172, "4", 1) + 9;
@@ -371,6 +372,7 @@ static void draw_title(ls027_frame *f, const rocks_ctx *c)
         x += kids_keycap(f, x, 172, (const char *[]){"GOLD", "5", "\xd7"}[i], 1) + 2;
     for (int d = 0; d < 3; d++)
         draw_fill(f, x + 4 + 6 * d, 177, 2, 2, DRAW_DARK);
+    kids_c_ends(f, 36, 206);
     if (c->now / 500 % 2 == 0)
         kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 206, "ENTER", 1);
 }
@@ -388,9 +390,9 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         draw_fill(f, 80, 56, 240, 112, DRAW_LIGHT);
         draw_frame_rect(f, 80, 56, 240, 112, 1);
         draw_blit(f, 196, 66, LIFE, 9, 7, DRAW_OR);
-        score_at(f, 200, 84, c->g.full, c->g.score);
+        score_at(f, 200, 84, 160, c->g.full, c->g.score);
         draw_blit(f, 110, 112, KIDS_STAR, 7, 7, DRAW_OR);   /* the best, beside a star */
-        score_at(f, 200, 110, c->g.full, c->best[c->g.full]);
+        score_at(f, 200, 110, 160, c->g.full, c->best[c->g.full]);
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
     }

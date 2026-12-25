@@ -165,7 +165,7 @@ exits, as built. Scores: as babalgame's UI (godot/scripts/GameManager.gd, Scores
 babalcore leaves it open. A list of the five highest scores over all skills, highest first, each
 with its skill (save format 2; a format-1 save's per-skill bests are kept as the list); every
 finished game's score goes in, and an unfinished one's when the app is left (C, or the framework's
-idle limit), as babalgame's back and restart do; its top is the best given to the rules (babalgame's
+idle limit), as babalgame's back and restart do (since 2026-12-25 its highest, see below); its top is the best given to the rules (babalgame's
 update_player_best_score); the finish says "New record!" exactly when the rules' high-score event
 came in that game, else "Game over", then shows the list ("N. skill - points", babalgame's
 pretty_print less the date); the play HUD shows the score and the progress, no best. The harness
@@ -212,6 +212,18 @@ only luck had carried a game past row 100, where rows are made ahead of the ball
 and jumping, noob) now reaches row 126, and appcheck fails if no game passes row 110. At a27d7c1,
 scripts/device_app.sh: DEVICE PASS, 9 scripts and 22,641 frames hash on the chip as on the host, the
 control red; draw 1.5 ms average, 4.3 ms worst; tick 170 us average, 501 us worst.
+
+## The saved best departs from the original here (2026-12-25, Michael's choice)
+
+In babalgame a fall winds the score back to where the ball lands, and leaving saves the score of that moment, the lower
+one. Here leaving saves the highest score the game showed; Michael chose it (ask A451), one step away from the original.
+A game played to its end saves the same number under both rules. tools/apphost.c keeps the highest score its frames
+showed and checks the list against it at every finish and on leaving, and appcheck fails if no game was left below its
+highest or none fell and still finished; the original's rule put back is a red plant.
+
+On the same page he chose the title's new words: C ENDS in the help's size (it was the smallest line), and STEER TO ROLL
+and THE BAR IS TIME, since the ball stands still until it is steered and the bar was read as distance. The title moved up
+to make room; the author's name and link are as they were.
 
 ## Next
 

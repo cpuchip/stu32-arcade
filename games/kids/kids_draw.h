@@ -52,11 +52,33 @@ static inline void kids_tally(ls027_frame *f, int x, int y, uint32_t n)
         draw_line(f, x + 1, y, x + 1, y + 7, 1);
 }
 
-/* n with no more stars than fit in w px, for a tally in a tight place (a row of stars reads as a lot) */
-static inline uint32_t kids_tally_fit(uint32_t n, int w)
+/* a score in w px: the tally while all of it fits, else the number, so what is shown is always the score. The number
+ * is drawn at scale (1 is the tally's height). kids_score draws from x rightward; kids_score_width is what it takes */
+static inline int kids_tally_fits(uint32_t n, int w)
 {
-    uint32_t rest = n % 25, fit = (uint32_t)(w - kids_tally_width(rest)) / KIDS_STAR_PITCH;
-    return n / 25 > fit ? fit * 25 + rest : n;
+    return n / 25 <= KIDS_STARS_MAX && kids_tally_width(n) <= w;
+}
+static inline const char *kids_digits(char *end, uint32_t n)
+{
+    *--end = '\0';
+    do {
+        *--end = (char)('0' + n % 10);
+        n /= 10;
+    } while (n);
+    return end;
+}
+static inline int kids_score_width(uint32_t n, int w, int scale)
+{
+    char d[12];
+    return kids_tally_fits(n, w) ? kids_tally_width(n) : draw_text_width(kids_digits(d + sizeof d, n), scale);
+}
+static inline void kids_score(ls027_frame *f, int x, int y, uint32_t n, int w, int scale)
+{
+    char d[12];
+    if (kids_tally_fits(n, w))
+        kids_tally(f, x, y, n);
+    else
+        draw_text(f, x, y, scale, kids_digits(d + sizeof d, n), 1);
 }
 
 /* a key as the calculator prints it, framed, with x its left edge; returns the width */
@@ -69,6 +91,13 @@ static inline int kids_keycap(ls027_frame *f, int x, int y, const char *legend, 
     draw_line(f, x + 1, y + 13, x + w - 1, y + 13, 1);   /* a shadow under it, so it reads as a key */
     draw_text(f, x + 4, y + 3, 1, legend, 1);
     return w;
+}
+
+/* C and what it does, for the grown-up beside the player */
+static inline void kids_c_ends(ls027_frame *f, int x, int y)
+{
+    x += kids_keycap(f, x, y, "C", 1) + 5;
+    draw_text(f, x, y + 3, 1, "ENDS", 1);
 }
 
 /* a picture's frame: thick when it is the chosen one */

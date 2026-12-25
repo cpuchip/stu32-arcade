@@ -2,6 +2,7 @@
 /* LAND under APPS (docs/land.md): set the ship down on a pad, upright and slowly. The physics, the contact test and
  * the terrain are land_logic's; this file turns keys and the clock into steps, keeps the score and the fuel, and
  * draws. */
+#include <stdlib.h>
 #include <string.h>
 
 #include "apps.h"
@@ -320,6 +321,33 @@ static void box(ls027_frame *f, int y, int h)
     draw_frame_rect(f, 80, y, 240, h, 1);
 }
 
+/* why the ship crashed, the first that holds: a speed (its number is the top line's, which reads 20 or 10 as soon as
+ * it is over the limit, and is said here without its sign), the tilt, or the ground it met */
+static void draw_why(ls027_frame *f, const land_ship *s)
+{
+    const char *fuel = s->fuel > 0 ? "-200 FUEL" : "NO FUEL LEFT";
+    char t[48], *e = t;
+    const char *why = "OFF THE PAD";
+    if (s->vy > LAND_VY || s->vy < -LAND_VY) {
+        why = s->vy > 0 ? "TOO FAST DOWN" : "TOO FAST UP";
+        *e++ = 'V';
+        e = number(e, abs(s->vy) * 50 / LAND_Q);
+        strcpy(e, ", LANDS UNDER 20   ");
+    } else if (s->vx > LAND_VX || s->vx < -LAND_VX) {
+        why = "TOO FAST SIDEWAYS";
+        *e++ = 'H';
+        e = number(e, abs(s->vx) * 50 / LAND_Q);
+        strcpy(e, ", LANDS UNDER 10   ");
+    } else {
+        *e = '\0';
+        if (s->a != 0)
+            why = "NOT UPRIGHT";
+    }
+    strcat(t, fuel);
+    centred(f, 107, 2, why);
+    centred(f, 127, 1, t);
+}
+
 static void app_draw_cb(void *ctx, ls027_frame *f)
 {
     land_ctx *c = ctx;
@@ -330,7 +358,7 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         centred(f, 100, 2, "4 6 OR SOFT 1 6 TURN");
         centred(f, 120, 2, "7 8 9 \xd7 GOLD SOFT 2 5 THRUST");
         centred(f, 144, 1, "SET IT DOWN ON A PAD, UPRIGHT AND SLOW");
-        centred(f, 168, 2, "ENTER PLAYS");
+        centred(f, 168, 2, "ENTER PLAYS   C ENDS");
         if (c->best > 0) {
             label(t, "BEST ", (int32_t)c->best);
             centred(f, 200, 2, t);
@@ -339,14 +367,14 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
     }
     draw_play(f, c);
     if (c->state == ENDED) {
-        box(f, 70, 50);
+        box(f, 70, c->points > 0 ? 50 : 69);
         if (c->points > 0) {
             centred(f, 80, 3, "LANDED");
             label(t, "+", c->points);
             centred(f, 106, 1, t);
         } else {
             centred(f, 80, 3, "CRASHED");
-            centred(f, 106, 1, c->s.fuel > 0 ? "-200 FUEL" : "NO FUEL LEFT");
+            draw_why(f, &c->s);
         }
     } else if (c->state == OVER) {
         box(f, 56, 104);

@@ -55,7 +55,8 @@ one. Rounds start in 10-30 with many solutions, and the range and the scarcity g
 The target in large digits at the top; the four tiles under it, a used tile in half shade; the stack's four
 levels (T, Z, Y, X) on the right in the calculator's own order, X at the bottom, the entry under X; the round, the
 streak and the best streak along the top; the soft-key labels on the bottom line. A won round flashes the stack
-and plays a short tune; a refused key beeps.
+and plays a short tune; a refused key beeps. The title says ENTER PLAYS and C ENDS (since 2026-12-25), since C leaves at
+once and the round is lost.
 
 ## What it saves
 

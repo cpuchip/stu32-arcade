@@ -313,7 +313,8 @@ static void top_line(ls027_frame *f, const moles_game *g)
     draw_fill(f, 0, 0, LS027_W, TOP, DRAW_LIGHT);
     for (int i = 0; i < g->lives; i++)
         draw_blit(f, 4 + 12 * i, 2, LIFE, 9, 7, DRAW_OR);
-    kids_tally(f, LS027_W - 4 - kids_tally_width(g->score), 2, g->score);
+    int w = LS027_W - 12 - 12 * g->lives;   /* clear of the lives */
+    kids_score(f, LS027_W - 4 - kids_score_width(g->score, w, 1), 2, g->score, w, 1);
     draw_line(f, 0, TOP - 1, LS027_W - 1, TOP - 1, 1);
 }
 
@@ -338,9 +339,8 @@ static void draw_title(ls027_frame *f, const moles_ctx *c)
         for (int i = 0; i < (m == MOLES_MIDDLE ? 5 : m == MOLES_FULL ? 3 : 0); i++)
             draw_blit(f, x + 6 + 12 * i, 64, LIFE, 9, 7, DRAW_OR);
         kids_marks(f, x + 60, 148, m + 1);
-        uint32_t best = kids_tally_fit(c->best[m], 116);
-        if (best)
-            kids_tally(f, x + 60 - kids_tally_width(best) / 2, 160, best);
+        if (c->best[m])
+            kids_score(f, x + 60 - kids_score_width(c->best[m], 116, 1) / 2, 160, c->best[m], 116, 1);
     }
     int x = 150;                                          /* 4 and 6 pick a picture */
     x += kids_keycap(f, x, 176, "4", 1) + 10;
@@ -353,6 +353,11 @@ static void draw_title(ls027_frame *f, const moles_ctx *c)
     draw_blit(f, x, 179, LIFE, 9, 7, DRAW_OR);
     if (c->digits)
         draw_text(f, x + 13, 177, 1, "7", 1);
+    for (int i = 0; i < 9; i++)                           /* the keys that hit, laid out as they are, and what they hit */
+        kids_keycap(f, 296 + 16 * (i % 3), 172 + 16 * (i / 3), (const char *[]){"7", "8", "9", "4", "5", "6", "1", "2", "3"}[i], 1);
+    draw_blit(f, 354, 183, LIFE, 9, 7, DRAW_OR);
+    draw_text(f, 350, 194, 1, "HIT", 1);
+    kids_c_ends(f, 36, 206);
     if (c->now / 500 % 2 == 0)
         kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 206, "ENTER", 1);
 }
@@ -372,9 +377,9 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         draw_fill(f, 80, 56, 240, 112, DRAW_LIGHT);
         draw_frame_rect(f, 80, 56, 240, 112, 1);
         draw_blit(f, 196, 68, LIFE, 9, 7, DRAW_OR);
-        kids_tally(f, 200 - kids_tally_width(c->g.score) / 2, 88, c->g.score);
+        kids_score(f, 200 - kids_score_width(c->g.score, 140, 2) / 2, 88, c->g.score, 140, 2);
         draw_blit(f, 120, 112, KIDS_STAR, 7, 7, DRAW_OR);   /* the best, beside a star */
-        kids_tally(f, 200 - kids_tally_width(best) / 2, 112, best);
+        kids_score(f, 200 - kids_score_width(best, 140, 2) / 2, 112, best, 140, 2);
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
     }

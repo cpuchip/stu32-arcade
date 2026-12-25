@@ -93,9 +93,10 @@ static void babal_load(void *ctx, const uint8_t *save, uint32_t n)
 static void babal_save(void *ctx, uint8_t *save, uint32_t cap)
 {
     babal_ctx *c = ctx;
-    /* leaving a game unfinished keeps its score, as babalgame's back and restart do */
+    /* leaving a game unfinished keeps the most it showed. babalgame's back and restart keep the score of the moment,
+     * which a fall winds back */
     if (c->state == BABAL_PLAY && !c->score_saved) {
-        add_score(c, bb_player_score(&c->player), c->skill);
+        add_score(c, c->player.points_counter.best_current_score, c->skill);
         c->score_saved = true;
     }
     if (cap < SAVE_BYTES)
@@ -319,24 +320,24 @@ static void babal_draw(void *ctx, ls027_frame *f)
     if (c->state == BABAL_TITLE) {
         static const char *const names[] = {"NOOB", "EASY", "MEDIUM", "HARD", "EXPERT"};
         memset(f, 0, sizeof *f);
-        babal_text(f, centred(5, 6), 30, 6, "BABAL");
+        babal_text(f, centred(5, 6), 14, 6, "BABAL");
         /* the original's credit (abacus decision 62): its author here, its home above the help */
-        babal_text(f, centred(20, 2), 84, 2, "by Christian Mauduit");
+        babal_text(f, centred(20, 2), 66, 2, "by Christian Mauduit");
         int len = (int)strlen(names[c->skill]) + 4;
         char sel[16] = "< ";
         strcat(sel, names[c->skill]);
         strcat(sel, " >");
-        babal_text(f, centred(len, 3), 110, 3, sel);
+        babal_text(f, centred(len, 3), 92, 3, sel);
         if (best_score(c) > 0) {
             number(text, "BEST ", best_score(c));
-            babal_text(f, centred((int)strlen(text), 2), 150, 2, text);
+            babal_text(f, centred((int)strlen(text), 2), 124, 2, text);
         }
-        babal_text(f, centred(27, 2), 172, 2, "gitlab.com/liberecofr/babal");
-        static const char *const help[] = {"4 6 SKILL   ENTER PLAYS",
-                                           "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER", "C ENDS"};
-        babal_text(f, centred((int)strlen(help[0]), 2), 196, 2, help[0]);
-        babal_text(f, centred((int)strlen(help[1]), 1), 218, 1, help[1]);
-        babal_text(f, centred((int)strlen(help[2]), 1), 228, 1, help[2]);
+        babal_text(f, centred(27, 2), 146, 2, "gitlab.com/liberecofr/babal");
+        static const char *const help[] = {"4 6 SKILL  ENTER PLAYS  C ENDS", "STEER TO ROLL   THE BAR IS TIME",
+                                           "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER"};
+        babal_text(f, centred((int)strlen(help[0]), 2), 172, 2, help[0]);
+        babal_text(f, centred((int)strlen(help[1]), 2), 194, 2, help[1]);
+        babal_text(f, centred((int)strlen(help[2]), 1), 220, 1, help[2]);
         return;
     }
     /* babalgame shows the score and the progress while playing, no best */

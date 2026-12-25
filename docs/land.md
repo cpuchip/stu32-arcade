@@ -110,10 +110,13 @@ crashes of every game played and is kept in the save, so each round differs and 
 - The terrain as lines, each pad 3 px thick, and its multiplier (×5, ×3, ×2) under it.
 - The ship as its outline, with a flame behind the engine on every other step that it fires. Near an edge it is
   drawn twice, wrapped. While it is above the top line, a mark under the line shows where it is.
-- At the end of a round: LANDED with the points, or CRASHED, for 1.5 s, then the next round. After the last
+- At the end of a round: LANDED with the points, or CRASHED with why, for 1.5 s, then the next round. Why is the first
+  of these that holds (since 2026-12-25): TOO FAST DOWN (or UP), TOO FAST SIDEWAYS, NOT UPRIGHT, OFF THE PAD. A speed is
+  told with its number, as the top line reads it but without the sign, and the limit as the top line counts it: V 19
+  lands and V 20 does not ("V20, LANDS UNDER 20"), H 9 lands and H 10 does not. Then the fuel it cost. After the last
   round: GAME OVER, the score and the best; ENTER plays again, from 0.5 s after GAME OVER by the key's own time
   (before 2026-10-23 it was the last tick's time, up to a tick late).
-- The title: LAND, the keys, and the best score once there is one.
+- The title: LAND, the keys, ENTER PLAYS and C ENDS (since 2026-12-25), and the best score once there is one.
 - Sound: a short tune on landing, a falling one on a crash, and one beep a game when the fuel first drops under
   200, by the engine or by a crash's cost.
 
