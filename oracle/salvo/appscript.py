@@ -6,8 +6,8 @@ tones, and each tick's ask for the next, from docs/salvo.md's rules and the mode
                          and the cap), both soft keys and a fire key besides 8, ENTER held as a fire key, each of
                          the other fire keys held with a move key (a soft key with the number row, 4 or 6 with SOFT2
                          or SOFT5), + held and firing nothing; then hands
-                         off until the game ends; ENTER refused 0.2 s and 0.499 s into GAME OVER and taken at 0.51 s,
-                         inside a tick; a second game left to end
+                         off until the game ends; ENTER refused 0.2 s, 0.7 s (a thumb still firing) and 1.499 s into
+                         GAME OVER and taken at 1.51 s, inside a tick; a second game left to end
   appscript.py refuse    seed 9, a save (best 4321, 7 games): keys the title refuses, then a game left to end with
                          nothing pressed, so the best stays 4321
   appscript.py midsave   seed 9: the autopilot until the score passes 1,000, then the script ends with the game
@@ -25,7 +25,7 @@ import pilot
 
 KEY = {'4': 31, 'S1': 0, '6': 33, 'S6': 5, '8': 26, 'E': 18, '9': 27, 'X': 34, '7': 25, 'G': 30, 'S2': 1, 'S5': 4,
        'P': 46}
-AGAIN_MS = 500
+AGAIN_MS = 1500
 FALL = '392/120 0/40 330/120 0/40 262/300'
 RISE = '523/100 659/100 784/200'
 
@@ -176,10 +176,12 @@ def play():
         g.tick(100)
     g.tick(20, 10)                          # 0.2 s into GAME OVER: ENTER refused
     g.press('E')
-    g.tick(20, 14)
-    g.press('E', g.end_at + 499)            # 0.499 s: refused
+    g.tick(20, 25)
+    g.press('E')                            # 0.7 s: refused (a thumb still firing)
+    g.tick(20, 39)
+    g.press('E', g.end_at + 1499)           # 1.499 s: refused
     g.tick(20)
-    g.press('E', g.end_at + 510)            # 0.51 s, 10 ms into a tick: taken, and its first tick counts 10 ms
+    g.press('E', g.end_at + 1510)           # 1.51 s, 10 ms into a tick: taken, and its first tick counts 10 ms
     while g.state == 'play':
         g.tick(100)
     g.tick(100, 3)

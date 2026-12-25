@@ -138,7 +138,7 @@ and the rendering stayed in the frame at every extreme it tried. It found:
 
 tools/apphost.c now judges the app three ways, each against something the app does not share:
 every game against babalcore (with the saved best); the app's own rules against a spec written in
-the harness (soft key k starts skill k, 4 and 6 step the skill, no two seeds alike, the 600 ms
+the harness (soft key k starts skill k, 4 and 6 step the skill, no two seeds alike, the 600 ms (1,500 since 2026-12-25)
 finish hold, NEW BEST only above the best, the tone table, the windows at each game's end, the
 save's bytes, corrupt saves refused, and a tie made on purpose by replaying game 1 from a save
 holding its score); and every frame against tools/render_ref.c, the committed per-pixel renderer

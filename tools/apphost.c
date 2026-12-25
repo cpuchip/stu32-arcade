@@ -13,7 +13,7 @@
  *    nothing; in a game no key ends it, and a tick ends it exactly when its events hold FINISH;
  *    tick never asks for no more ticks, nor more than 100 ms apart in a game; no two games of a
  *    session share a seed, and each takes app_seed() (apps.h v1.2) once as it starts; the finish
- *    screen holds 600 ms; the scores list (babalgame's Scores.gd: the five highest over all skills,
+ *    screen holds 1,500 ms; the scores list (babalgame's Scores.gd: the five highest over all skills,
  *    highest first) gets each finished game's score, and an unfinished one's when the app is left,
  *    once; its top is the best given to the rules; the finish
  *    says "New record!" exactly when the rules' high-score event came in that game, else "Game
@@ -51,7 +51,7 @@ enum { K_LEFT = 31, K_RIGHT = 33, K_JUMP = 26, K_ENTER = 18, K_LEFT2 = 0, K_RIGH
        K_JUMP4 = 25, K_JUMP5 = 30, K_JUMP6 = 1, K_JUMP7 = 4 };
 static int held_l, held_r; /* the spec's own count of each side's keys down in this game */
 #define STEP_MAX 100
-#define DONE_HOLD 600
+#define DONE_HOLD 1500
 static const struct {
     bb_event_kind kind;
     uint16_t hz, ms;

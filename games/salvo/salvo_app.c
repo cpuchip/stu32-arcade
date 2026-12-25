@@ -11,7 +11,7 @@ enum { TITLE, PLAY, OVER };
 #define SAVE_MAGIC 'V'
 #define SAVE_VERSION 1
 #define SAVE_BYTES 16    /* magic, version, best (4), games (4), 6 zeros */
-#define AGAIN_MS 500     /* GAME OVER takes ENTER after this */
+#define AGAIN_MS 1500    /* GAME OVER takes ENTER after this: ENTER fires too, and a thumb is still firing */
 #define BURSTS 4
 #define BURST_STEPS 4
 #define STARS 48

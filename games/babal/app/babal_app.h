@@ -38,6 +38,7 @@ _Static_assert(APP_KEY_SOFT5 - APP_KEY_SOFT1 == BB_EXPERT - BB_NOOB, "a soft key
 #define BABAL_LOG 10240    /* rows a game's best can reach before babalcore's own slide breaks it; 80 KB */
 #endif
 #define BABAL_STEP_MAX_MS 100 /* a tick's step is clamped (quirks 7 and 8: babalcore hangs on wild ones) */
+#define BABAL_DONE_MS 1500 /* the finish screen holds this long: a thumb still jumping doesn't leave it */
 #define BABAL_TICK_MS 50   /* asked for between ticks while playing */
 #define BABAL_SCORES 5     /* babalgame's NB_SCORES (Scores.gd) */
 

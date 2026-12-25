@@ -255,7 +255,7 @@ static bool babal_key(void *ctx, int key, bool down, uint32_t ms)
             bb_input_jump_push_jump(&c->jump, t);
         return false; /* the picture changes on the tick */
     default:
-        if (down && ms - c->done_ms >= 600) {
+        if (down && ms - c->done_ms >= BABAL_DONE_MS) {
             c->state = BABAL_TITLE;
             return true;
         }

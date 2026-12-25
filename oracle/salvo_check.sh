@@ -228,7 +228,7 @@ app_plant plusfires 's/    default: return -1;/    case APP_KEY_PLUS: return SAL
 app_plant killtone 's/app_beep\(880, 20\);/app_beep(880, 30);/' play "the kill's beep 30 ms"
 app_plant nostars 's/    stars\(f\);/    (void)stars;/' play "the stars not drawn"
 app_plant tunecut 's/\} else if \(c->now >= c->tune_until\) \{/} else if (c->tune_until \|\| 1) {/' play "a click cutting a tune short"
-app_plant again300 's/#define AGAIN_MS 500/#define AGAIN_MS 300/' play "GAME OVER taking ENTER at 0.3 s"
+app_plant again500 's/#define AGAIN_MS 1500/#define AGAIN_MS 500/' play "GAME OVER taking ENTER at 0.5 s, as before"
 app_plant enternow 's/new_game\(c, ms\);\n        return true;\n    \}\n    return false;/new_game(c, c->state == TITLE ? ms : c->now);\n        return true;\n    }\n    return false;/' play "a game from GAME OVER counting time before its ENTER"
 app_plant blink20 's/else if \(g->ship_t > 0 && g->ship_t % 4 < 2\)/else if (g->ship_t > 20 \&\& g->ship_t % 4 < 2)/' play "the ship's burst shown only for 20 steps"
 app_plant enterplay 's/    if \(c->state == PLAY\) \{\n        salvo_key/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY) {\n        salvo_key/' play "ENTER restarting a game in play"
