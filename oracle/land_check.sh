@@ -8,7 +8,7 @@
 #   4 the app on the SDK runner: two scripted games (oracle/land/appscript.py) with their frame hashes against
 #     oracle/land/frames/, and the save, tunes and tones the script's rules give; with WASI_SDK, WAMRC and WAMR_TREE
 #     set (as for oracle/wasm_check.sh), the same scripts through the .wasm and the bridge, which must give the same;
-#   5 planted faults, each of which must turn its check red (27, and a plant that does not build is red too).
+#   5 planted faults, each of which must turn its check red (29, and a plant that does not build is red too).
 # The logic and the app build under ASan and UBSan and the frame guard. --bless rewrites the frame hashes.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -39,11 +39,13 @@ build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_f
 (cd "$O" && python3 edges.py script) > "$B/edges.txt"
 (cd "$O" && python3 edges.py expect) > "$B/edges.expect"
 (cd "$O" && python3 model.py "$B/edges.txt") > "$B/edges.py.txt"
+(cd "$O" && python3 edges.py shows) > "$B/edges.shows"
 ends() { grep -E '^(end|flying)' | sed 's/^end //'; }
 
 check1() { "$1" "$B/fuzz.txt" | cmp -s - "$B/fuzz.py.txt"; }
 check2_replay() { "$1" "$B/flights.txt" | cmp -s - "$B/flights.py.txt"; }
 check3_state() { "$1" "$B/edges.txt" | cmp -s - "$B/edges.py.txt"; }
+check3_shown() { "$1" "$B/edges.txt" | (cd "$O" && python3 edges.py shown) | cmp -s - "$B/edges.shows"; }
 check3() { "$1" "$B/edges.txt" | ends | cmp -s - "$B/edges.expect"; }
 
 check1 "$B/trace" && echo "  1 logic: $(grep -c '^terrain' "$B/fuzz.py.txt") fuzzed rounds, $(wc -l < "$B/fuzz.py.txt") lines, identical to the model" \
@@ -59,6 +61,8 @@ else
 fi
 (cd "$O" && python3 model.py "$B/edges.txt") | ends | cmp -s - "$B/edges.expect" || red "3 edges: the model"
 check3 "$B/trace" && check3_state "$B/trace" && echo "  3 edges: $(wc -l < "$B/edges.expect") cases, the C and the model give the ends written by hand" || red "3 edges: the C"
+
+check3_shown "$B/trace" && echo "  3 shown: $(wc -l < "$B/edges.shows") cases at the limits: the screen's 24 and 14 land, its 25 and 15 crash" || red "3 shown: the number on the screen and the rule disagree"
 
 # 4: the app; each script names its seed and, last, what it must end with
 [ "${1:-}" = --bless ] && BLESS=1
@@ -145,6 +149,12 @@ if plant angle land_logic.c 's/if \(land_tilt\(s\) > LAND_TILT \|\| /if (/' && b
 fi
 if plant level land_logic.c 's/\n            s->a = 0;\n/\n/' && build_trace "$STRICT -O2" "$B/plant-level" "$B/p10"; then
     check2_replay "$B/p10" && check3_state "$B/p10" && red "5 plant: a tilted landing left tilted passes" || echo "  5 plant: a tilted landing left tilted: check 3 red"
+fi
+if plant exact25 land_logic.h 's/#define LAND_VY 32767 /#define LAND_VY 32768 /' && build_trace "$STRICT -O2" "$B/plant-exact25" "$B/p11"; then
+    check3_shown "$B/p11" && red "5 plant: a landing at a shown 25 passes" || echo "  5 plant: a ship that shows 25 landing: check 3 red"
+fi
+if plant exact15 land_logic.h 's/#define LAND_VX 19660/#define LAND_VX 19661/' && build_trace "$STRICT -O2" "$B/plant-exact15" "$B/p12"; then
+    check3_shown "$B/p12" && red "5 plant: a landing at a shown 15 passes" || echo "  5 plant: a ship that shows 15 landing: check 3 red"
 fi
 if plant novertex land_logic.c 's/bool poke = vertex_inside\(pts, t\);/bool poke = vertex_inside(pts, t) \&\& false;/' \
     && build_trace "$STRICT -O2" "$B/plant-novertex" "$B/p3"; then

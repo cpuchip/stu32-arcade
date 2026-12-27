@@ -53,7 +53,8 @@ default fp-contract lets the Xtensa build fuse a multiply and an add, and a valu
      terrain), and when `y` is above −200 px (`y` < −200 px) it is set to −200 px and `vy` to 0;
   6. the contact test below.
 - **The constants.** `G` = 655 (0.01 px a step², 25 px/s²); `A` = 1,500, about 2.3 G; the landing limits
-  `VY` = 32,768 (0.5 px a step, 25 px/s, downward) and `VX` = 19,660 (0.3 px a step, 15 px/s, either way).
+  `VY` = 32,767 (just under 0.5 px a step, 25 px/s, downward) and `VX` = 19,660 (just under 0.3 px a step, 15 px/s,
+  either way). Both are the last speed the screen shows as 24 and as 14, so "LANDS UNDER 25" and "LANDS UNDER 15" are true.
 - **Easier since 2026-12-27** (Michael, 12-26: "Its really hard on a phone"). Until then the limits were 20 and 10 px/s
   and the ship had to be exactly upright. Tests with a simulated clumsy thumb (`tools/land_thumb.c`) named the tilt: it ended
   most of the simulated flights, whatever the flying style, and wider speed limits alone helped little.
@@ -158,7 +159,8 @@ LAND, folder GAMES, MIT. `tests/land_trace.c` prints what the oracle prints.
 3. **The landing rule at its edges**: |vy| = VY lands and VY + 1 crashes, falling and rising; the same for VX;
    `a` = 1 and 23 land and leave the ship upright, 2 and 22 crash; a foot exactly at a pad's end lands and one pixel past it crashes; a vertex poking into the
    outline crashes even with every point above the ground; a foot 1/65,536 px above a rising slope flies on, where
-   rounding the ground down instead of toward 0 would touch. In both the C and the model. The fuzz in check 1 adds
+   rounding the ground down instead of toward 0 would touch. At each limit the speed the screen shows is checked with the
+   end: 24 and 14 land, 25 and 15 crash. In both the C and the model. The fuzz in check 1 adds
    dives that reach the speed clamp.
 4. **The app on the SDK runner**: scripted games (the autopilot's keys on the app's clock, a key held into the
    next round, ENTER partway through a title tick, a crash at exactly 200 fuel; since 2026-10-23 every key of the

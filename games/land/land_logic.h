@@ -12,7 +12,7 @@
 #define LAND_W 400
 #define LAND_G 655
 #define LAND_A 1500
-#define LAND_VY 32768         /* the landing limits: down, across, and turns off upright */
+#define LAND_VY 32767         /* the landing limits: down, across, and turns off upright */
 #define LAND_VX 19660
 #define LAND_TILT 1
 #define LAND_FUEL 2000

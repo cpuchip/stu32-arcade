@@ -7,7 +7,7 @@ import math
 W = 400
 Q = 65536
 G, A = 655, 1500
-VY, VX = 32768, 19660
+VY, VX = 32767, 19660
 VMAX = 4 * Q
 TOP = -200 * Q
 FUEL0, CRASH_COST = 2000, 200

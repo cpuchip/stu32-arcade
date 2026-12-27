@@ -3,12 +3,15 @@ placed so that its first step makes contact, with the end written here by hand f
 
   edges.py script     the cases as a trace script (one 'case' and 'step 1' each)
   edges.py expect     the end each case must give, in order
+  edges.py shows      each limit's last landing and first crash: the case's place, the speed the screen shows for it
+                      (px/s, cut to a whole number: abs(v) * 50 / Q) and its end, all by hand. "LANDS UNDER 25" and
+                      "LANDS UNDER 15" must be true: 24 and 14 land, 25 and 15 crash
 """
 import sys
 
 Q = 65536
 G = 655
-VY, VX = 32768, 19660
+VY, VX = 32767, 19660
 # a pad from 100 to 200 px at y 200, the ground falling away on both sides
 PAD = '0,226 100,200 200,200 400,226'
 # a peak 36 px high and 20 px wide, narrower than the ship: at x 150 its tip is 4 px above the ship's reference point
@@ -63,6 +66,33 @@ CASES = [
 ]
 
 
+SHOWS = {
+    'vy exactly VY': 'V24 land 5',
+    'vy one over VY': 'V25 crash 0',
+    'rising at exactly VY, the feet under the pad': 'V24 land 5',
+    'rising at one over VY, the feet under the pad': 'V25 crash 0',
+    'vx exactly VX': 'H14 land 5',
+    'vx one over VX': 'H15 crash 0',
+    'vx exactly -VX': 'H14 land 5',
+    'vx one under -VX': 'H15 crash 0',
+}
+
+
+def shown(trace):
+    """the same lines as SHOWS, from a trace of the cases (the state the step ends with, then its end)"""
+    ends, state = [], None
+    for line in trace:
+        w = line.split()
+        if w and w[0] in ('end', 'flying'):
+            ends.append((state, ' '.join(w[1:])))
+        elif len(w) > 1 and w[1].startswith('a='):
+            state = dict(f.split('=') for f in w[1:])
+    for (name, _, _), (s, end) in zip(CASES, ends, strict=True):
+        if name in SHOWS:
+            k = SHOWS[name][0]
+            yield f"{name}: {k}{abs(int(s['v' + 'yx'[k == 'H']])) * 50 // Q} {end}"
+
+
 def main():
     if sys.argv[1] == 'script':
         for name, line, _ in CASES:
@@ -70,6 +100,12 @@ def main():
             print(line)
             print('step 1')
             print('end?')
+    elif sys.argv[1] == 'shows':
+        for name, _, _ in CASES:
+            if name in SHOWS:
+                print(f'{name}: {SHOWS[name]}')
+    elif sys.argv[1] == 'shown':
+        print('\n'.join(shown(sys.stdin)))
     elif sys.argv[1] == 'expect':
         for _, _, end in CASES:
             print(end)
