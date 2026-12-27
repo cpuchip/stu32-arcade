@@ -305,244 +305,248 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 0 1 3900
+key 30 0 3900
+tick 20
+key 0 0 3920
+key 5 1 3920
+key 1 1 3920
+tick 20
+key 31 1 3940
+key 5 0 3940
+key 1 0 3940
+tick 20
+key 31 0 3960
+key 33 1 3960
+key 4 1 3960
+tick 20
+key 0 1 3980
+key 33 0 3980
+key 4 0 3980
+tick 20
+key 0 0 4000
+key 5 1 4000
+key 26 1 4000
+tick 20
+key 31 1 4020
+key 5 0 4020
+key 26 0 4020
+tick 20
+key 31 0 4040
+key 25 1 4040
 tick 20
 tick 20
+key 0 1 4080
+key 25 0 4080
 tick 20
+key 0 0 4100
+key 33 1 4100
+key 27 1 4100
 tick 20
+key 31 1 4120
+key 33 0 4120
+key 27 0 4120
 tick 20
+key 31 0 4140
+key 5 1 4140
+key 34 1 4140
 tick 20
-key 0 1 4020
-key 30 0 4020
+key 0 1 4160
+key 5 0 4160
+key 34 0 4160
 tick 20
-key 0 0 4040
-key 5 1 4040
-key 1 1 4040
+key 0 0 4180
+key 33 1 4180
+key 30 1 4180
 tick 20
-key 31 1 4060
-key 5 0 4060
-key 1 0 4060
+key 31 1 4200
+key 33 0 4200
+key 30 0 4200
 tick 20
-key 31 0 4080
-key 33 1 4080
-key 4 1 4080
+key 31 0 4220
+key 1 1 4220
 tick 20
-key 0 1 4100
-key 33 0 4100
-key 4 0 4100
+key 0 1 4240
+key 1 0 4240
 tick 20
-key 0 0 4120
-key 5 1 4120
-key 26 1 4120
+key 0 0 4260
+key 4 1 4260
 tick 20
-key 31 1 4140
-key 5 0 4140
-key 26 0 4140
-tick 20
-key 31 0 4160
-key 25 1 4160
-tick 20
-key 0 1 4180
-key 25 0 4180
-tick 20
-key 0 0 4200
-key 27 1 4200
-tick 20
-key 31 1 4220
-key 27 0 4220
-tick 20
-key 31 0 4240
-key 33 1 4240
-key 34 1 4240
-tick 20
-key 0 1 4260
-key 33 0 4260
-key 34 0 4260
-tick 20
-key 0 0 4280
 key 5 1 4280
-key 30 1 4280
 tick 20
 key 31 1 4300
 key 5 0 4300
-key 30 0 4300
+key 4 0 4300
 tick 20
 key 31 0 4320
 key 33 1 4320
+key 26 1 4320
+tick 20
+key 0 1 4340
+key 33 0 4340
+key 26 0 4340
+tick 20
+key 0 0 4360
+key 5 1 4360
+key 25 1 4360
+tick 20
+key 31 1 4380
+key 5 0 4380
+key 25 0 4380
+tick 20
+key 31 0 4400
+key 27 1 4400
+tick 20
+key 0 1 4420
+key 27 0 4420
+tick 20
+key 0 0 4440
+key 34 1 4440
+tick 20
+key 31 1 4460
+key 34 0 4460
+tick 20
+key 31 0 4480
+key 33 1 4480
+key 30 1 4480
+tick 20
+key 0 1 4500
+key 33 0 4500
+key 30 0 4500
+tick 20
+key 0 0 4520
+key 5 1 4520
+key 1 1 4520
+tick 20
+key 31 1 4540
+key 5 0 4540
+key 1 0 4540
+tick 20
+key 31 0 4560
+key 33 1 4560
 tick 20
 tick 20
 tick 20
 tick 20
-key 1 1 4400
+key 4 1 4640
 tick 20
 tick 20
 tick 20
 tick 20
-key 33 0 4480
+key 33 0 4720
 tick 20
 tick 20
-key 0 1 4520
-key 1 0 4520
+key 0 1 4760
+key 4 0 4760
 tick 20
-key 0 0 4540
-key 4 1 4540
+key 0 0 4780
+key 26 1 4780
 tick 20
-key 31 1 4560
-key 4 0 4560
+key 31 1 4800
+key 26 0 4800
 tick 20
-key 31 0 4580
-key 5 1 4580
-key 26 1 4580
-tick 20
-key 0 1 4600
-key 5 0 4600
-key 26 0 4600
-tick 20
-key 0 0 4620
-key 33 1 4620
-key 25 1 4620
-tick 20
-key 31 1 4640
-key 33 0 4640
-key 25 0 4640
-tick 20
-key 31 0 4660
-key 5 1 4660
-tick 20
-tick 20
-tick 20
-tick 20
-key 27 1 4740
-tick 20
-tick 20
-tick 20
-tick 20
-key 5 0 4820
+key 31 0 4820
+key 5 1 4820
+key 25 1 4820
 tick 20
 key 0 1 4840
-key 27 0 4840
-tick 20
-key 0 0 4860
-key 34 1 4860
-tick 20
-key 31 1 4880
-key 34 0 4880
-tick 20
-key 31 0 4900
-key 33 1 4900
-key 30 1 4900
-tick 20
-key 0 1 4920
-key 33 0 4920
-key 30 0 4920
-tick 20
-key 0 0 4940
-key 5 1 4940
-key 1 1 4940
-tick 20
-key 31 1 4960
-key 5 0 4960
-key 1 0 4960
-tick 20
-key 31 0 4980
-key 33 1 4980
-key 4 1 4980
-tick 20
-key 0 1 5000
-key 33 0 5000
-key 4 0 5000
-tick 20
-key 0 0 5020
-key 26 1 5020
-tick 20
-key 31 1 5040
-key 26 0 5040
-tick 20
-key 31 0 5060
-key 25 1 5060
-tick 20
-key 0 1 5080
-key 25 0 5080
+key 5 0 4840
+key 25 0 4840
 tick 20
 tick 20
-key 0 0 5120
-key 5 1 5120
-key 27 1 5120
+key 0 0 4880
+key 33 1 4880
+key 27 1 4880
 tick 20
-key 31 1 5140
-key 5 0 5140
-key 27 0 5140
+key 33 0 4900
 tick 20
-key 31 0 5160
-key 33 1 5160
-key 34 1 5160
+key 31 1 4920
+key 27 0 4920
 tick 20
-key 0 1 5180
-key 33 0 5180
-key 34 0 5180
+key 31 0 4940
+key 34 1 4940
 tick 20
-key 0 0 5200
-key 30 1 5200
+key 0 1 4960
+key 34 0 4960
 tick 20
-key 31 1 5220
-key 30 0 5220
+key 0 0 4980
+key 5 1 4980
+key 30 1 4980
 tick 20
-key 31 0 5240
-key 1 1 5240
+key 31 1 5000
+key 5 0 5000
+key 30 0 5000
 tick 20
-key 0 1 5260
-key 1 0 5260
 tick 20
-key 0 0 5280
-key 5 1 5280
-key 4 1 5280
+key 31 0 5040
+key 33 1 5040
+key 1 1 5040
 tick 20
-key 31 1 5300
-key 5 0 5300
-key 4 0 5300
+key 0 1 5060
+key 33 0 5060
+key 1 0 5060
 tick 20
-key 31 0 5320
+key 0 0 5080
+key 5 1 5080
+tick 20
+tick 20
+tick 20
+tick 20
+key 4 1 5160
+tick 20
+tick 20
+tick 20
+tick 20
+key 5 0 5240
+tick 20
+key 31 1 5260
+key 4 0 5260
+tick 20
+key 31 0 5280
+key 26 1 5280
+tick 20
+key 0 1 5300
+key 26 0 5300
+tick 20
+key 0 0 5320
 key 33 1 5320
-key 26 1 5320
+key 25 1 5320
 tick 20
-key 0 1 5340
+key 31 1 5340
 key 33 0 5340
-key 26 0 5340
+key 25 0 5340
 tick 20
-key 0 0 5360
+key 31 0 5360
 key 5 1 5360
+key 27 1 5360
+tick 20
+key 0 1 5380
+key 5 0 5380
+key 27 0 5380
+tick 20
+tick 20
+key 0 0 5420
+key 33 1 5420
 tick 20
 tick 20
 tick 20
 tick 20
-key 25 1 5440
+key 34 1 5500
 tick 20
 tick 20
 tick 20
 tick 20
-key 31 1 5520
-key 5 0 5520
-key 25 0 5520
-tick 20
-key 31 0 5540
-key 27 1 5540
-tick 20
-key 0 1 5560
-key 27 0 5560
-tick 20
-key 0 0 5580
-key 34 1 5580
+key 33 0 5580
 tick 20
 key 31 1 5600
 key 34 0 5600
 tick 20
+key 31 0 5620
+key 30 1 5620
 tick 20
-key 31 0 5640
-key 33 1 5640
-key 30 1 5640
+key 0 1 5640
+key 30 0 5640
 tick 20
-key 0 1 5660
-key 33 0 5660
-key 30 0 5660
 tick 20
 key 0 0 5680
 key 5 1 5680
@@ -553,388 +557,359 @@ key 5 0 5700
 key 1 0 5700
 tick 20
 key 31 0 5720
+key 33 1 5720
 key 4 1 5720
 tick 20
 key 0 1 5740
+key 33 0 5740
 key 4 0 5740
 tick 20
+key 0 0 5760
+key 5 1 5760
 tick 20
-key 0 0 5780
-key 33 1 5780
-key 26 1 5780
 tick 20
-key 31 1 5800
-key 33 0 5800
-key 26 0 5800
 tick 20
-key 31 0 5820
-key 5 1 5820
-key 25 1 5820
 tick 20
-key 0 1 5840
-key 5 0 5840
-key 25 0 5840
+key 26 1 5840
 tick 20
-key 0 0 5860
-key 33 1 5860
-key 27 1 5860
 tick 20
-key 31 1 5880
-key 33 0 5880
-key 27 0 5880
 tick 20
-key 31 0 5900
-key 34 1 5900
 tick 20
-key 0 1 5920
-key 34 0 5920
+key 31 1 5920
+key 5 0 5920
+key 26 0 5920
 tick 20
+key 31 0 5940
+key 25 1 5940
 tick 20
-key 0 0 5960
-key 5 1 5960
-key 30 1 5960
+key 0 1 5960
+key 25 0 5960
 tick 20
-key 31 1 5980
-key 5 0 5980
-key 30 0 5980
+key 0 0 5980
+key 27 1 5980
 tick 20
-key 31 0 6000
-key 33 1 6000
-key 1 1 6000
+key 31 1 6000
+key 27 0 6000
 tick 20
-key 0 1 6020
-key 33 0 6020
-key 1 0 6020
 tick 20
+key 31 0 6040
+key 33 1 6040
+key 34 1 6040
 tick 20
-key 0 0 6060
-key 5 1 6060
+key 0 1 6060
+key 33 0 6060
+key 34 0 6060
 tick 20
+key 0 0 6080
+key 5 1 6080
+key 30 1 6080
 tick 20
+key 31 1 6100
+key 5 0 6100
+key 30 0 6100
 tick 20
+key 31 0 6120
+key 1 1 6120
 tick 20
-key 4 1 6140
+key 0 1 6140
+key 1 0 6140
 tick 20
 tick 20
+key 0 0 6180
+key 33 1 6180
+key 4 1 6180
 tick 20
+key 31 1 6200
+key 33 0 6200
+key 4 0 6200
 tick 20
-key 31 1 6220
-key 5 0 6220
-key 4 0 6220
+key 31 0 6220
+key 5 1 6220
+key 26 1 6220
 tick 20
-key 31 0 6240
-key 26 1 6240
+key 0 1 6240
+key 5 0 6240
+key 26 0 6240
 tick 20
-key 0 1 6260
-key 26 0 6260
 tick 20
+key 0 0 6280
+key 33 1 6280
 tick 20
-key 0 0 6300
-key 33 1 6300
-key 25 1 6300
 tick 20
-key 31 1 6320
-key 33 0 6320
-key 25 0 6320
 tick 20
-key 31 0 6340
-key 5 1 6340
-key 27 1 6340
 tick 20
-key 0 1 6360
-key 5 0 6360
-key 27 0 6360
+key 25 1 6360
 tick 20
-key 0 0 6380
-key 33 1 6380
-key 34 1 6380
 tick 20
-key 31 1 6400
-key 33 0 6400
-key 34 0 6400
 tick 20
 tick 20
-key 31 0 6440
-key 30 1 6440
+key 31 1 6440
+key 33 0 6440
+key 25 0 6440
 tick 20
-key 0 1 6460
-key 30 0 6460
+key 31 0 6460
+key 27 1 6460
 tick 20
-key 0 0 6480
-key 5 1 6480
-key 1 1 6480
+key 0 1 6480
+key 27 0 6480
 tick 20
-key 31 1 6500
-key 5 0 6500
-key 1 0 6500
 tick 20
+key 0 0 6520
+key 5 1 6520
+key 34 1 6520
 tick 20
-key 31 0 6540
-key 33 1 6540
-key 4 1 6540
+key 31 1 6540
+key 5 0 6540
+key 34 0 6540
 tick 20
-key 0 1 6560
-key 33 0 6560
-key 4 0 6560
+key 31 0 6560
+key 33 1 6560
+key 30 1 6560
 tick 20
-key 0 0 6580
-key 5 1 6580
+key 0 1 6580
+key 33 0 6580
+key 30 0 6580
 tick 20
 tick 20
-key 26 1 6620
+key 0 0 6620
+key 5 1 6620
 tick 20
-key 26 0 6640
 tick 20
-key 5 0 6660
-key 25 1 6660
 tick 20
 tick 20
-key 31 1 6700
-key 25 0 6700
+key 1 1 6700
 tick 20
 tick 20
-key 31 0 6740
-key 27 1 6740
 tick 20
-key 27 0 6760
 tick 20
-key 34 1 6780
+key 31 1 6780
+key 5 0 6780
+key 1 0 6780
 tick 20
-key 34 0 6800
 tick 20
-key 30 1 6820
+key 31 0 6820
+key 4 1 6820
 tick 20
-key 30 0 6840
+key 0 1 6840
+key 4 0 6840
 tick 20
+key 0 0 6860
+key 33 1 6860
+key 26 1 6860
 tick 20
-key 0 1 6880
-key 1 1 6880
+key 31 1 6880
+key 33 0 6880
+key 26 0 6880
 tick 20
-key 0 0 6900
-key 33 1 6900
-key 1 0 6900
 tick 20
-key 33 0 6920
-key 4 1 6920
+key 31 0 6920
+key 5 1 6920
+key 25 1 6920
 tick 20
-key 5 1 6940
-key 4 0 6940
+key 0 1 6940
+key 5 0 6940
+key 25 0 6940
 tick 20
-key 5 0 6960
-key 26 1 6960
+key 0 0 6960
+key 33 1 6960
 tick 20
-key 26 0 6980
 tick 20
-key 31 1 7000
-key 25 1 7000
 tick 20
-key 31 0 7020
-key 25 0 7020
 tick 20
+key 33 0 7040
+key 27 1 7040
 tick 20
-key 27 1 7060
 tick 20
-key 33 1 7080
-key 27 0 7080
 tick 20
-key 33 0 7100
-key 34 1 7100
+key 31 1 7100
+key 27 0 7100
 tick 20
+key 31 0 7120
 key 5 1 7120
-key 34 0 7120
+key 34 1 7120
 tick 20
-key 0 1 7140
 key 5 0 7140
-key 30 1 7140
-tick 20
-key 0 0 7160
-key 30 0 7160
-tick 20
-key 31 1 7180
-key 1 1 7180
-tick 20
-key 31 0 7200
-key 1 0 7200
-tick 20
-key 0 1 7220
-key 4 1 7220
-tick 20
-key 0 0 7240
-key 33 1 7240
-key 4 0 7240
+key 34 0 7140
 tick 20
 tick 20
-key 33 0 7280
-key 26 1 7280
+key 30 1 7180
 tick 20
-key 5 1 7300
-key 26 0 7300
-tick 20
-key 31 1 7320
-key 5 0 7320
-key 25 1 7320
-tick 20
-key 31 0 7340
-key 25 0 7340
-tick 20
-key 0 1 7360
-key 27 1 7360
-tick 20
-key 0 0 7380
-key 27 0 7380
-tick 20
-key 31 1 7400
-key 34 1 7400
-tick 20
-key 31 0 7420
-key 33 1 7420
-key 34 0 7420
+key 0 1 7200
+key 30 0 7200
 tick 20
 tick 20
-key 33 0 7460
-key 30 1 7460
-tick 20
-key 5 1 7480
-key 30 0 7480
-tick 20
-key 0 1 7500
-key 5 0 7500
-key 1 1 7500
-tick 20
-key 0 0 7520
-key 1 0 7520
-tick 20
-key 31 1 7540
-tick 20
-key 4 1 7560
 tick 20
 tick 20
-key 31 0 7600
-key 33 1 7600
-key 4 0 7600
+key 1 1 7280
 tick 20
+tick 20
+tick 20
+key 1 0 7340
+tick 20
+key 4 1 7360
+tick 20
+tick 20
+key 0 0 7400
+key 33 1 7400
+key 4 0 7400
+tick 20
+key 31 1 7420
+key 33 0 7420
+key 26 1 7420
+tick 20
+key 31 0 7440
+key 5 1 7440
+key 26 0 7440
+tick 20
+key 5 0 7460
+tick 20
+key 0 1 7480
+tick 20
+tick 20
+tick 20
+key 0 0 7540
+key 25 1 7540
+tick 20
+key 31 1 7560
+tick 20
+tick 20
+tick 20
+key 31 0 7620
+key 33 1 7620
+key 25 0 7620
 tick 20
 key 33 0 7640
-key 26 1 7640
+key 27 1 7640
 tick 20
-key 26 0 7660
-tick 20
-key 0 1 7680
-key 25 1 7680
-tick 20
-key 0 0 7700
-key 25 0 7700
-tick 20
-key 31 1 7720
-tick 20
-key 31 0 7740
-key 27 1 7740
+key 5 1 7660
+key 27 0 7660
 tick 20
 tick 20
-key 5 1 7780
-key 27 0 7780
+key 5 0 7700
+key 34 1 7700
 tick 20
+key 33 1 7720
+key 34 0 7720
 tick 20
-key 0 1 7820
-key 5 0 7820
-key 34 1 7820
+key 33 0 7740
+key 30 1 7740
 tick 20
-key 0 0 7840
-key 34 0 7840
+key 5 1 7760
+key 30 0 7760
 tick 20
-key 31 1 7860
-key 30 1 7860
+key 0 1 7780
+key 5 0 7780
+key 1 1 7780
+tick 20
+key 0 0 7800
+key 1 0 7800
+tick 20
+key 31 1 7820
+tick 20
+key 4 1 7840
+tick 20
 tick 20
 key 31 0 7880
-key 30 0 7880
-tick 20
-key 1 1 7900
-tick 20
-key 33 1 7920
-key 1 0 7920
-tick 20
-key 33 0 7940
-key 4 1 7940
-tick 20
-key 5 1 7960
-key 4 0 7960
-tick 20
-key 5 0 7980
-tick 20
-key 0 1 8000
-key 26 1 8000
-tick 20
-key 0 0 8020
-key 26 0 8020
-tick 20
-key 31 1 8040
-key 25 1 8040
-tick 20
-key 31 0 8060
-key 33 1 8060
-key 25 0 8060
-tick 20
-key 33 0 8080
-key 27 1 8080
-tick 20
-key 5 1 8100
-key 27 0 8100
-tick 20
-key 5 0 8120
-key 34 1 8120
-tick 20
-key 34 0 8140
+key 33 1 7880
+key 4 0 7880
 tick 20
 tick 20
-key 0 1 8180
-key 30 1 8180
+key 33 0 7920
+key 26 1 7920
+tick 20
+key 26 0 7940
+tick 20
+key 0 1 7960
+tick 20
+key 25 1 7980
+tick 20
+key 25 0 8000
+tick 20
+key 27 1 8020
+tick 20
+tick 20
+key 0 0 8060
+key 5 1 8060
+key 27 0 8060
+tick 20
+tick 20
+key 31 1 8100
+key 5 0 8100
+key 34 1 8100
+tick 20
+key 31 0 8120
+key 34 0 8120
+tick 20
+key 0 1 8140
+tick 20
+key 30 1 8160
+tick 20
 tick 20
 key 0 0 8200
+key 33 1 8200
 key 30 0 8200
 tick 20
+key 33 0 8220
 key 1 1 8220
 tick 20
-key 33 1 8240
+key 5 1 8240
 key 1 0 8240
 tick 20
-key 4 1 8260
+key 5 0 8260
 tick 20
-key 4 0 8280
+key 31 1 8280
+key 4 1 8280
 tick 20
-key 33 0 8300
+key 31 0 8300
+key 4 0 8300
 tick 20
+key 0 1 8320
 key 26 1 8320
 tick 20
+key 0 0 8340
+key 33 1 8340
 key 26 0 8340
 tick 20
+key 33 0 8360
 key 25 1 8360
 tick 20
+key 5 1 8380
 key 25 0 8380
 tick 20
+key 5 0 8400
 key 27 1 8400
 tick 20
 key 27 0 8420
 tick 20
-key 34 1 8440
 tick 20
-key 34 0 8460
+key 31 1 8460
+key 34 1 8460
 tick 20
+key 31 0 8480
+key 34 0 8480
 tick 20
 key 30 1 8500
 tick 20
+key 33 1 8520
 key 30 0 8520
 tick 20
+key 33 0 8540
 key 1 1 8540
 tick 20
+key 5 1 8560
 key 1 0 8560
 tick 20
-key 4 1 8580
+key 5 0 8580
 tick 20
-key 4 0 8600
+key 4 1 8600
 tick 20
+key 4 0 8620
 tick 20
+key 0 1 8640
 key 26 1 8640
 tick 20
+key 0 0 8660
+key 33 1 8660
 key 26 0 8660
 tick 20
 key 25 1 8680
@@ -943,12 +918,13 @@ key 25 0 8700
 tick 20
 key 27 1 8720
 tick 20
+key 33 0 8740
 key 27 0 8740
 tick 20
-key 34 1 8760
 tick 20
-key 34 0 8780
+key 34 1 8780
 tick 20
+key 34 0 8800
 tick 20
 key 30 1 8820
 tick 20
@@ -975,10 +951,10 @@ key 27 1 9040
 tick 20
 key 27 0 9060
 tick 20
-key 34 1 9080
 tick 20
-key 34 0 9100
+key 34 1 9100
 tick 20
+key 34 0 9120
 tick 20
 key 30 1 9140
 tick 20
@@ -1003,178 +979,124 @@ key 25 0 9340
 tick 20
 key 27 1 9360
 tick 20
-key 27 0 9380
 tick 20
-key 34 1 9400
 tick 20
-key 34 0 9420
+key 27 0 9420
 tick 20
+key 34 1 9440
 tick 20
-key 30 1 9460
 tick 20
-key 30 0 9480
 tick 20
-key 1 1 9500
+key 34 0 9500
 tick 20
-key 1 0 9520
+key 30 1 9520
 tick 20
-key 4 1 9540
 tick 20
-key 4 0 9560
+key 30 0 9560
 tick 20
+key 1 1 9580
 tick 20
-key 26 1 9600
 tick 20
-key 26 0 9620
 tick 20
-key 25 1 9640
+key 1 0 9640
 tick 20
-key 25 0 9660
+key 4 1 9660
 tick 20
-key 27 1 9680
 tick 20
-key 27 0 9700
+key 4 0 9700
 tick 20
+key 26 1 9720
 tick 20
-key 34 1 9740
 tick 20
-key 34 0 9760
 tick 20
-key 30 1 9780
+key 26 0 9780
 tick 20
-key 30 0 9800
+key 25 1 9800
 tick 20
-key 1 1 9820
 tick 20
-key 1 0 9840
 tick 20
-key 4 1 9860
+key 25 0 9860
 tick 20
-key 4 0 9880
+key 27 1 9880
 tick 20
 tick 20
-key 26 1 9920
 tick 20
-key 26 0 9940
+key 27 0 9940
 tick 20
-key 25 1 9960
+key 34 1 9960
 tick 20
-key 25 0 9980
 tick 20
-key 27 1 10000
+key 34 0 10000
 tick 20
-key 27 0 10020
+key 30 1 10020
 tick 20
 tick 20
-key 34 1 10060
 tick 20
-key 34 0 10080
 tick 20
-key 30 1 10100
+key 30 0 10100
 tick 20
-key 30 0 10120
+key 1 1 10120
 tick 20
-key 1 1 10140
+key 1 0 10140
 tick 20
-key 1 0 10160
+# round 0: land 5, fuel 1741, score 250
 tick 20
-key 4 1 10180
 tick 20
-key 4 0 10200
 tick 20
 tick 20
-key 26 1 10240
 tick 20
-key 26 0 10260
 tick 20
-key 25 1 10280
 tick 20
-key 25 0 10300
 tick 20
-key 27 1 10320
 tick 20
-key 27 0 10340
 tick 20
 tick 20
-key 34 1 10380
 tick 20
-key 34 0 10400
 tick 20
-key 30 1 10420
 tick 20
-key 30 0 10440
 tick 20
-key 1 1 10460
 tick 20
-key 1 0 10480
 tick 20
-key 4 1 10500
 tick 20
-key 4 0 10520
 tick 20
 tick 20
-key 26 1 10560
 tick 20
-key 26 0 10580
 tick 20
-key 25 1 10600
 tick 20
-key 25 0 10620
 tick 20
-key 27 1 10640
 tick 20
-key 27 0 10660
 tick 20
-key 34 1 10680
 tick 20
 tick 20
 tick 20
-key 34 0 10740
 tick 20
-key 30 1 10760
 tick 20
 tick 20
-key 30 0 10800
 tick 20
-key 1 1 10820
 tick 20
 tick 20
 tick 20
-key 1 0 10880
 tick 20
-key 4 1 10900
 tick 20
 tick 20
 tick 20
-key 4 0 10960
 tick 20
-key 26 1 10980
 tick 20
 tick 20
 tick 20
-key 26 0 11040
 tick 20
-key 25 1 11060
 tick 20
 tick 20
-key 25 0 11100
 tick 20
-key 27 1 11120
 tick 20
 tick 20
 tick 20
-key 27 0 11180
 tick 20
-key 34 1 11200
 tick 20
 tick 20
 tick 20
-key 34 0 11260
 tick 20
-key 30 1 11280
 tick 20
-key 30 0 11300
-# round 0: land 5, fuel 1716, score 250
 tick 20
 tick 20
 tick 20
@@ -1193,6 +1115,7 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 33 1 11660
 tick 20
 tick 20
 tick 20
@@ -1210,10 +1133,12 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 26 1 12000
 tick 20
 tick 20
 tick 20
 tick 20
+key 33 0 12080
 tick 20
 tick 20
 tick 20
@@ -1247,10 +1172,11 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 31 1 12740
 tick 20
+key 31 0 12760
 tick 20
 tick 20
-key 33 1 12800
 tick 20
 tick 20
 tick 20
@@ -1260,7 +1186,9 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 31 1 12980
 tick 20
+key 31 0 13000
 tick 20
 tick 20
 tick 20
@@ -1268,15 +1196,15 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 26 1 13140
 tick 20
 tick 20
 tick 20
 tick 20
-key 33 0 13220
 tick 20
 tick 20
+key 31 1 13260
 tick 20
+key 31 0 13280
 tick 20
 tick 20
 tick 20
@@ -1286,44 +1214,86 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 31 1 13460
+key 26 0 13460
 tick 20
+key 31 0 13480
+key 33 1 13480
+key 26 1 13480
 tick 20
+key 31 1 13500
+key 33 0 13500
+key 26 0 13500
 tick 20
 tick 20
+key 31 0 13540
+key 26 1 13540
 tick 20
+key 31 1 13560
+key 26 0 13560
 tick 20
+key 31 0 13580
+key 26 1 13580
 tick 20
+key 31 1 13600
+key 26 0 13600
 tick 20
+key 31 0 13620
+key 26 1 13620
 tick 20
+key 31 1 13640
+key 26 0 13640
 tick 20
+key 31 0 13660
+key 33 1 13660
+key 26 1 13660
 tick 20
+key 33 0 13680
+key 26 0 13680
 tick 20
 tick 20
+key 33 1 13720
+key 26 1 13720
 tick 20
+key 31 1 13740
+key 33 0 13740
+key 26 0 13740
 tick 20
+key 26 1 13760
 tick 20
+key 26 0 13780
 tick 20
+key 26 1 13800
 tick 20
+key 31 0 13820
+key 26 0 13820
 tick 20
+key 26 1 13840
 tick 20
+key 26 0 13860
 tick 20
-key 31 1 13880
 tick 20
-key 31 0 13900
+key 26 1 13900
 tick 20
+key 26 0 13920
 tick 20
+key 26 1 13940
 tick 20
+key 26 0 13960
 tick 20
+key 26 1 13980
 tick 20
+key 26 0 14000
 tick 20
 tick 20
+key 26 1 14040
 tick 20
+key 26 0 14060
 tick 20
+key 26 1 14080
 tick 20
 tick 20
-key 31 1 14120
 tick 20
-key 31 0 14140
 tick 20
 tick 20
 tick 20
@@ -1337,95 +1307,59 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 31 1 14400
 tick 20
-key 31 0 14420
 tick 20
 tick 20
 tick 20
 tick 20
 tick 20
+key 26 0 14520
 tick 20
+key 26 1 14540
 tick 20
 tick 20
 tick 20
-key 31 1 14600
 key 26 0 14600
 tick 20
-key 31 0 14620
-key 33 1 14620
 key 26 1 14620
 tick 20
-key 31 1 14640
-key 33 0 14640
-key 26 0 14640
 tick 20
 tick 20
-key 31 0 14680
-key 26 1 14680
+key 26 0 14680
 tick 20
 key 31 1 14700
-key 26 0 14700
 tick 20
-key 31 0 14720
 key 26 1 14720
 tick 20
-key 31 1 14740
-key 26 0 14740
 tick 20
-key 31 0 14760
-key 26 1 14760
+key 26 0 14760
 tick 20
-key 31 1 14780
-key 26 0 14780
 tick 20
-key 31 0 14800
-key 33 1 14800
 key 26 1 14800
 tick 20
-key 33 0 14820
-key 26 0 14820
 tick 20
 tick 20
-key 33 1 14860
-key 26 1 14860
 tick 20
-key 31 1 14880
-key 33 0 14880
-key 26 0 14880
-tick 20
-key 26 1 14900
-tick 20
-key 26 0 14920
-tick 20
-key 26 1 14940
-tick 20
-key 31 0 14960
-key 26 0 14960
-tick 20
-key 26 1 14980
-tick 20
-key 26 0 15000
+key 31 0 14880
 tick 20
 tick 20
-key 26 1 15040
-tick 20
-key 26 0 15060
-tick 20
-key 26 1 15080
-tick 20
-key 26 0 15100
-tick 20
-key 26 1 15120
-tick 20
-key 26 0 15140
 tick 20
 tick 20
-key 26 1 15180
+key 31 1 14960
 tick 20
-key 26 0 15200
+key 31 0 14980
+key 33 1 14980
 tick 20
-key 26 1 15220
+tick 20
+tick 20
+tick 20
+key 33 0 15060
+tick 20
+tick 20
+key 33 1 15100
+tick 20
+tick 20
+key 33 0 15140
 tick 20
 tick 20
 tick 20
@@ -1434,275 +1368,329 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 33 1 15300
+key 26 0 15300
+tick 20
+key 31 1 15320
+key 33 0 15320
+key 26 1 15320
+tick 20
+key 31 0 15340
+key 33 1 15340
+key 26 0 15340
+tick 20
+key 31 1 15360
+key 33 0 15360
+key 26 1 15360
+tick 20
+key 31 0 15380
+key 33 1 15380
+key 26 0 15380
+tick 20
+key 31 1 15400
+key 33 0 15400
+key 26 1 15400
+tick 20
+key 31 0 15420
+key 33 1 15420
+key 26 0 15420
 tick 20
 tick 20
+key 33 0 15460
+key 26 1 15460
+tick 20
+key 33 1 15480
+key 26 0 15480
+tick 20
+key 31 1 15500
+key 33 0 15500
+key 26 1 15500
+tick 20
+key 31 0 15520
+key 33 1 15520
+key 26 0 15520
+tick 20
+key 31 1 15540
+key 33 0 15540
+key 26 1 15540
+tick 20
+key 31 0 15560
+key 33 1 15560
+key 26 0 15560
+tick 20
+key 31 1 15580
+key 33 0 15580
+key 26 1 15580
+tick 20
+key 31 0 15600
+key 33 1 15600
+key 26 0 15600
 tick 20
 tick 20
+key 33 0 15640
+key 26 1 15640
 tick 20
 tick 20
+key 33 1 15680
+key 26 0 15680
+tick 20
+key 31 1 15700
+key 33 0 15700
+key 26 1 15700
+tick 20
+key 31 0 15720
+key 33 1 15720
+key 26 0 15720
+tick 20
+key 31 1 15740
+key 33 0 15740
+key 26 1 15740
 tick 20
 tick 20
+key 31 0 15780
+key 33 1 15780
+key 26 0 15780
 tick 20
+key 33 0 15800
+key 26 1 15800
 tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-key 26 0 15660
-tick 20
-key 26 1 15680
-tick 20
-tick 20
-tick 20
-key 26 0 15740
-tick 20
-key 26 1 15760
-tick 20
-tick 20
-tick 20
+key 33 1 15820
 key 26 0 15820
 tick 20
-key 31 1 15840
+key 33 0 15840
+key 26 1 15840
 tick 20
-key 26 1 15860
+key 31 1 15860
 tick 20
+key 31 0 15880
+key 33 1 15880
+key 26 0 15880
 tick 20
-key 26 0 15900
+key 31 1 15900
+key 33 0 15900
+key 26 1 15900
 tick 20
+key 31 0 15920
+key 33 1 15920
+key 26 0 15920
 tick 20
+key 31 1 15940
+key 33 0 15940
 key 26 1 15940
 tick 20
+key 31 0 15960
+key 33 1 15960
+key 26 0 15960
+tick 20
+key 33 0 15980
+key 26 1 15980
+tick 20
+key 33 1 16000
+key 26 0 16000
+tick 20
+key 33 0 16020
+key 26 1 16020
+tick 20
+key 33 1 16040
+key 26 0 16040
+tick 20
+key 31 1 16060
+key 33 0 16060
+key 26 1 16060
 tick 20
 tick 20
+key 31 0 16100
+key 33 1 16100
+key 26 0 16100
 tick 20
-key 31 0 16020
+key 31 1 16120
+key 33 0 16120
+key 26 1 16120
 tick 20
+key 31 0 16140
+key 33 1 16140
+key 26 0 16140
 tick 20
+key 33 0 16160
+key 26 1 16160
 tick 20
-tick 20
-key 31 1 16100
-tick 20
-key 31 0 16120
-key 33 1 16120
-tick 20
-tick 20
-tick 20
+key 33 1 16180
+key 26 0 16180
 tick 20
 key 33 0 16200
+key 26 1 16200
 tick 20
+key 33 1 16220
+key 26 0 16220
 tick 20
-key 33 1 16240
+key 31 1 16240
+key 33 0 16240
+key 26 1 16240
 tick 20
+key 31 0 16260
+key 33 1 16260
+key 26 0 16260
 tick 20
+key 31 1 16280
 key 33 0 16280
+key 26 1 16280
+tick 20
+key 31 0 16300
+key 33 1 16300
+key 26 0 16300
+tick 20
+key 31 1 16320
+key 33 0 16320
 tick 20
 tick 20
 tick 20
 tick 20
+key 26 1 16400
 tick 20
 tick 20
 tick 20
-tick 20
-key 33 1 16440
-key 26 0 16440
-tick 20
-key 31 1 16460
-key 33 0 16460
-key 26 1 16460
 tick 20
 key 31 0 16480
-key 33 1 16480
-key 26 0 16480
 tick 20
-key 31 1 16500
-key 33 0 16500
-key 26 1 16500
+key 33 1 16500
+key 26 0 16500
 tick 20
-key 31 0 16520
-key 33 1 16520
-key 26 0 16520
+key 33 0 16520
+key 26 1 16520
 tick 20
-key 31 1 16540
-key 33 0 16540
-key 26 1 16540
+key 33 1 16540
+key 26 0 16540
 tick 20
-key 31 0 16560
-key 33 1 16560
-key 26 0 16560
+key 31 1 16560
+key 33 0 16560
+key 26 1 16560
 tick 20
+key 31 0 16580
+key 33 1 16580
+key 26 0 16580
 tick 20
+key 31 1 16600
 key 33 0 16600
 key 26 1 16600
 tick 20
+key 31 0 16620
 key 33 1 16620
 key 26 0 16620
 tick 20
-key 31 1 16640
-key 33 0 16640
-key 26 1 16640
 tick 20
-key 31 0 16660
-key 33 1 16660
-key 26 0 16660
-tick 20
-key 31 1 16680
-key 33 0 16680
-key 26 1 16680
-tick 20
-key 31 0 16700
-key 33 1 16700
-key 26 0 16700
-tick 20
-key 31 1 16720
-key 33 0 16720
-key 26 1 16720
-tick 20
-key 31 0 16740
-key 33 1 16740
-key 26 0 16740
+key 31 1 16660
+key 33 0 16660
 tick 20
 tick 20
-key 33 0 16780
-key 26 1 16780
 tick 20
 tick 20
-key 33 1 16820
-key 26 0 16820
+key 26 1 16740
 tick 20
-key 31 1 16840
-key 33 0 16840
-key 26 1 16840
 tick 20
-key 31 0 16860
-key 33 1 16860
-key 26 0 16860
 tick 20
-key 31 1 16880
-key 33 0 16880
-key 26 1 16880
 tick 20
+key 31 0 16820
+tick 20
+key 33 1 16840
+key 26 0 16840
+tick 20
+key 33 0 16860
+key 26 1 16860
+tick 20
+key 33 1 16880
+key 26 0 16880
+tick 20
+key 31 1 16900
+key 33 0 16900
+key 26 1 16900
 tick 20
 key 31 0 16920
 key 33 1 16920
 key 26 0 16920
 tick 20
-key 33 0 16940
-key 26 1 16940
 tick 20
-key 33 1 16960
-key 26 0 16960
+key 31 1 16960
+key 33 0 16960
+key 26 1 16960
 tick 20
-key 33 0 16980
-key 26 1 16980
+key 31 0 16980
+key 33 1 16980
+key 26 0 16980
 tick 20
-key 31 1 17000
+key 33 0 17000
 tick 20
-key 31 0 17020
-key 33 1 17020
-key 26 0 17020
+key 31 1 17020
 tick 20
-key 31 1 17040
-key 33 0 17040
-key 26 1 17040
 tick 20
-key 31 0 17060
-key 33 1 17060
-key 26 0 17060
 tick 20
-key 31 1 17080
-key 33 0 17080
 key 26 1 17080
 tick 20
-key 31 0 17100
-key 33 1 17100
-key 26 0 17100
 tick 20
-key 33 0 17120
-key 26 1 17120
 tick 20
+key 31 0 17140
 key 33 1 17140
 key 26 0 17140
 tick 20
+key 31 1 17160
 key 33 0 17160
-key 26 1 17160
-tick 20
-key 33 1 17180
-key 26 0 17180
-tick 20
-key 31 1 17200
-key 33 0 17200
-key 26 1 17200
 tick 20
 tick 20
-key 31 0 17240
-key 33 1 17240
-key 26 0 17240
 tick 20
-key 31 1 17260
-key 33 0 17260
-key 26 1 17260
 tick 20
-key 31 0 17280
-key 33 1 17280
-key 26 0 17280
+key 26 1 17240
 tick 20
-key 33 0 17300
-key 26 1 17300
 tick 20
+tick 20
+tick 20
+key 31 0 17320
 key 33 1 17320
 key 26 0 17320
 tick 20
-key 33 0 17340
-key 26 1 17340
 tick 20
-key 33 1 17360
-key 26 0 17360
+key 33 0 17360
+key 26 1 17360
 tick 20
-key 31 1 17380
-key 33 0 17380
-key 26 1 17380
+key 33 1 17380
+key 26 0 17380
 tick 20
-key 31 0 17400
-key 33 1 17400
-key 26 0 17400
+key 31 1 17400
+key 33 0 17400
+key 26 1 17400
 tick 20
-key 31 1 17420
-key 33 0 17420
-key 26 1 17420
+key 31 0 17420
+key 33 1 17420
+key 26 0 17420
 tick 20
-key 31 0 17440
-key 33 1 17440
-key 26 0 17440
 tick 20
 key 31 1 17460
 key 33 0 17460
+key 26 1 17460
+tick 20
+key 31 0 17480
+key 33 1 17480
+key 26 0 17480
+tick 20
+key 31 1 17500
+key 33 0 17500
 tick 20
 tick 20
 tick 20
 tick 20
-key 26 1 17540
+key 26 1 17580
 tick 20
 tick 20
 tick 20
 tick 20
-key 31 0 17620
+key 31 0 17660
+key 33 1 17660
+key 26 0 17660
 tick 20
-key 33 1 17640
-key 26 0 17640
+key 33 0 17680
+key 26 1 17680
 tick 20
-key 33 0 17660
-key 26 1 17660
+key 33 1 17700
+key 26 0 17700
 tick 20
-key 33 1 17680
-key 26 0 17680
-tick 20
-key 31 1 17700
-key 33 0 17700
-key 26 1 17700
-tick 20
-key 31 0 17720
-key 33 1 17720
-key 26 0 17720
 tick 20
 key 31 1 17740
 key 33 0 17740
@@ -1712,37 +1700,59 @@ key 31 0 17760
 key 33 1 17760
 key 26 0 17760
 tick 20
+key 31 1 17780
+key 33 0 17780
+key 26 1 17780
 tick 20
-key 31 1 17800
-key 33 0 17800
+key 31 0 17800
+key 33 1 17800
+key 26 0 17800
+tick 20
+key 31 1 17820
+key 33 0 17820
+key 26 1 17820
+tick 20
+key 31 0 17840
+key 33 1 17840
+key 26 0 17840
 tick 20
 tick 20
-tick 20
-tick 20
+key 33 0 17880
 key 26 1 17880
 tick 20
+key 33 1 17900
+key 26 0 17900
 tick 20
+key 31 1 17920
+key 33 0 17920
+key 26 1 17920
 tick 20
+key 31 0 17940
+key 33 1 17940
+key 26 0 17940
 tick 20
-key 31 0 17960
+key 31 1 17960
+key 33 0 17960
+key 26 1 17960
 tick 20
+key 31 0 17980
 key 33 1 17980
 key 26 0 17980
 tick 20
+key 31 1 18000
 key 33 0 18000
 key 26 1 18000
 tick 20
+key 31 0 18020
 key 33 1 18020
 key 26 0 18020
 tick 20
-key 31 1 18040
-key 33 0 18040
-key 26 1 18040
 tick 20
-key 31 0 18060
-key 33 1 18060
-key 26 0 18060
+key 33 0 18060
+key 26 1 18060
 tick 20
+key 33 1 18080
+key 26 0 18080
 tick 20
 key 31 1 18100
 key 33 0 18100
@@ -1752,39 +1762,71 @@ key 31 0 18120
 key 33 1 18120
 key 26 0 18120
 tick 20
+key 31 1 18140
 key 33 0 18140
+key 26 1 18140
 tick 20
-key 31 1 18160
+key 31 0 18160
+key 33 1 18160
+key 26 0 18160
 tick 20
+key 31 1 18180
+key 33 0 18180
+key 26 1 18180
 tick 20
-tick 20
-key 26 1 18220
-tick 20
-tick 20
-tick 20
-key 31 0 18280
-key 33 1 18280
-key 26 0 18280
-tick 20
-key 31 1 18300
-key 33 0 18300
+key 31 0 18200
+key 33 1 18200
+key 26 0 18200
 tick 20
 tick 20
+key 33 0 18240
+key 26 1 18240
 tick 20
+key 33 1 18260
+key 26 0 18260
 tick 20
-key 26 1 18380
+key 31 1 18280
+key 33 0 18280
+key 26 1 18280
 tick 20
+key 31 0 18300
+key 33 1 18300
+key 26 0 18300
 tick 20
+key 31 1 18320
+key 33 0 18320
+key 26 1 18320
 tick 20
+key 31 0 18340
+key 33 1 18340
+key 26 0 18340
 tick 20
-key 31 0 18460
+key 31 1 18360
+key 33 0 18360
+key 26 1 18360
+tick 20
+key 31 0 18380
+key 33 1 18380
+key 26 0 18380
+tick 20
+key 33 0 18400
+key 26 1 18400
+tick 20
+key 33 1 18420
+key 26 0 18420
+tick 20
+key 33 0 18440
+key 26 1 18440
+tick 20
 key 33 1 18460
 key 26 0 18460
 tick 20
 tick 20
+key 31 1 18500
 key 33 0 18500
 key 26 1 18500
 tick 20
+key 31 0 18520
 key 33 1 18520
 key 26 0 18520
 tick 20
@@ -1796,36 +1838,54 @@ key 31 0 18560
 key 33 1 18560
 key 26 0 18560
 tick 20
+key 33 0 18580
+key 26 1 18580
 tick 20
-key 31 1 18600
-key 33 0 18600
-key 26 1 18600
+key 33 1 18600
+key 26 0 18600
 tick 20
-key 31 0 18620
-key 33 1 18620
-key 26 0 18620
+key 33 0 18620
+key 26 1 18620
 tick 20
-key 31 1 18640
-key 33 0 18640
+key 33 1 18640
+key 26 0 18640
+tick 20
+key 31 1 18660
+key 33 0 18660
+key 26 1 18660
+tick 20
+key 31 0 18680
+key 33 1 18680
+key 26 0 18680
 tick 20
 tick 20
-tick 20
-tick 20
+key 31 1 18720
+key 33 0 18720
 key 26 1 18720
 tick 20
+key 31 0 18740
+key 33 1 18740
+key 26 0 18740
 tick 20
+key 33 0 18760
+key 26 1 18760
 tick 20
+key 33 1 18780
+key 26 0 18780
 tick 20
-key 31 0 18800
-key 33 1 18800
-key 26 0 18800
+key 33 0 18800
+key 26 1 18800
 tick 20
-key 33 0 18820
-key 26 1 18820
+key 33 1 18820
+key 26 0 18820
 tick 20
-key 33 1 18840
-key 26 0 18840
+key 31 1 18840
+key 33 0 18840
+key 26 1 18840
 tick 20
+key 31 0 18860
+key 33 1 18860
+key 26 0 18860
 tick 20
 key 31 1 18880
 key 33 0 18880
@@ -1837,102 +1897,62 @@ key 26 0 18900
 tick 20
 key 31 1 18920
 key 33 0 18920
-key 26 1 18920
-tick 20
-key 31 0 18940
-key 33 1 18940
-key 26 0 18940
-tick 20
-key 31 1 18960
-key 33 0 18960
-key 26 1 18960
-tick 20
-key 31 0 18980
-key 33 1 18980
-key 26 0 18980
 tick 20
 tick 20
-key 33 0 19020
-key 26 1 19020
 tick 20
-key 33 1 19040
-key 26 0 19040
 tick 20
-key 31 1 19060
-key 33 0 19060
-key 26 1 19060
+key 26 1 19000
+tick 20
+tick 20
+tick 20
 tick 20
 key 31 0 19080
-key 33 1 19080
-key 26 0 19080
 tick 20
-key 31 1 19100
-key 33 0 19100
-key 26 1 19100
+key 33 1 19100
+key 26 0 19100
 tick 20
-key 31 0 19120
-key 33 1 19120
-key 26 0 19120
+key 33 0 19120
+key 26 1 19120
 tick 20
-key 31 1 19140
-key 33 0 19140
-key 26 1 19140
-tick 20
-key 31 0 19160
-key 33 1 19160
-key 26 0 19160
+key 33 1 19140
+key 26 0 19140
 tick 20
 tick 20
-key 33 0 19200
-key 26 1 19200
+key 31 1 19180
+key 33 0 19180
+key 26 1 19180
 tick 20
-key 33 1 19220
-key 26 0 19220
+key 31 0 19200
+key 33 1 19200
+key 26 0 19200
 tick 20
-key 31 1 19240
-key 33 0 19240
-key 26 1 19240
+key 31 1 19220
+key 33 0 19220
+key 26 1 19220
 tick 20
-key 31 0 19260
-key 33 1 19260
-key 26 0 19260
+key 31 0 19240
+key 33 1 19240
+key 26 0 19240
 tick 20
-key 31 1 19280
-key 33 0 19280
-key 26 1 19280
-tick 20
-key 31 0 19300
-key 33 1 19300
-key 26 0 19300
-tick 20
-key 31 1 19320
-key 33 0 19320
-key 26 1 19320
-tick 20
-key 31 0 19340
-key 33 1 19340
-key 26 0 19340
+key 31 1 19260
+key 33 0 19260
 tick 20
 tick 20
-key 33 0 19380
-key 26 1 19380
 tick 20
-key 33 1 19400
-key 26 0 19400
 tick 20
-key 31 1 19420
-key 33 0 19420
-key 26 1 19420
+key 26 1 19340
 tick 20
-key 31 0 19440
+tick 20
+tick 20
+tick 20
+key 31 0 19420
+tick 20
 key 33 1 19440
 key 26 0 19440
 tick 20
-key 31 1 19460
 key 33 0 19460
 key 26 1 19460
 tick 20
-key 31 0 19480
 key 33 1 19480
 key 26 0 19480
 tick 20
@@ -1944,750 +1964,583 @@ key 31 0 19520
 key 33 1 19520
 key 26 0 19520
 tick 20
-key 33 0 19540
-key 26 1 19540
 tick 20
-key 33 1 19560
-key 26 0 19560
+key 31 1 19560
+key 33 0 19560
+key 26 1 19560
 tick 20
-key 33 0 19580
-key 26 1 19580
+key 31 0 19580
+key 33 1 19580
+key 26 0 19580
 tick 20
-key 33 1 19600
-key 26 0 19600
+key 31 1 19600
+key 33 0 19600
 tick 20
 tick 20
-key 31 1 19640
-key 33 0 19640
-key 26 1 19640
 tick 20
-key 31 0 19660
-key 33 1 19660
-key 26 0 19660
 tick 20
-key 31 1 19680
-key 33 0 19680
 key 26 1 19680
 tick 20
-key 31 0 19700
-key 33 1 19700
-key 26 0 19700
 tick 20
-key 33 0 19720
-key 26 1 19720
 tick 20
-key 33 1 19740
-key 26 0 19740
 tick 20
-key 33 0 19760
-key 26 1 19760
+key 31 0 19760
 tick 20
 key 33 1 19780
 key 26 0 19780
 tick 20
-key 31 1 19800
 key 33 0 19800
 key 26 1 19800
 tick 20
-key 31 0 19820
 key 33 1 19820
 key 26 0 19820
 tick 20
+key 31 1 19840
+key 33 0 19840
+key 26 1 19840
 tick 20
-key 31 1 19860
-key 33 0 19860
-key 26 1 19860
+key 31 0 19860
+key 33 1 19860
+key 26 0 19860
 tick 20
-key 31 0 19880
-key 33 1 19880
-key 26 0 19880
 tick 20
+key 31 1 19900
 key 33 0 19900
 key 26 1 19900
 tick 20
+key 31 0 19920
 key 33 1 19920
 key 26 0 19920
 tick 20
+key 31 1 19940
 key 33 0 19940
-key 26 1 19940
 tick 20
-key 33 1 19960
-key 26 0 19960
 tick 20
-key 31 1 19980
-key 33 0 19980
-key 26 1 19980
 tick 20
-key 31 0 20000
-key 33 1 20000
-key 26 0 20000
 tick 20
-key 31 1 20020
-key 33 0 20020
 key 26 1 20020
 tick 20
-key 31 0 20040
-key 33 1 20040
-key 26 0 20040
-tick 20
-key 31 1 20060
-key 33 0 20060
 tick 20
 tick 20
 tick 20
+key 31 0 20100
 tick 20
+key 33 1 20120
+key 26 0 20120
+tick 20
+key 33 0 20140
 key 26 1 20140
 tick 20
+key 33 1 20160
+key 26 0 20160
 tick 20
+key 31 1 20180
+key 33 0 20180
+key 26 1 20180
 tick 20
+key 31 0 20200
+key 33 1 20200
+key 26 0 20200
 tick 20
-key 31 0 20220
+key 31 1 20220
+key 33 0 20220
+key 26 1 20220
 tick 20
+key 31 0 20240
 key 33 1 20240
 key 26 0 20240
 tick 20
-key 33 0 20260
-key 26 1 20260
 tick 20
-key 33 1 20280
-key 26 0 20280
+key 31 1 20280
+key 33 0 20280
+key 26 1 20280
 tick 20
+key 31 0 20300
+key 26 0 20300
 tick 20
 key 31 1 20320
-key 33 0 20320
 key 26 1 20320
 tick 20
 key 31 0 20340
-key 33 1 20340
 key 26 0 20340
 tick 20
-key 31 1 20360
-key 33 0 20360
 key 26 1 20360
 tick 20
-key 31 0 20380
 key 33 1 20380
 key 26 0 20380
 tick 20
-key 31 1 20400
 key 33 0 20400
+key 26 1 20400
+tick 20
+key 33 1 20420
+key 26 0 20420
+tick 20
+key 31 1 20440
+key 33 0 20440
+key 26 1 20440
+tick 20
+key 31 0 20460
+key 26 0 20460
 tick 20
 tick 20
+key 33 1 20500
+key 26 1 20500
+tick 20
+key 33 0 20520
+key 26 0 20520
+tick 20
+key 33 1 20540
+key 26 1 20540
 tick 20
 tick 20
-key 26 1 20480
-tick 20
-tick 20
-tick 20
-tick 20
-key 31 0 20560
-tick 20
-key 33 1 20580
+key 31 1 20580
+key 33 0 20580
 key 26 0 20580
 tick 20
-key 33 0 20600
+key 31 0 20600
+key 33 1 20600
 key 26 1 20600
 tick 20
-key 33 1 20620
+key 31 1 20620
+key 33 0 20620
 key 26 0 20620
 tick 20
-key 31 1 20640
-key 33 0 20640
+key 31 0 20640
+key 33 1 20640
 key 26 1 20640
 tick 20
-key 31 0 20660
-key 33 1 20660
+key 31 1 20660
+key 33 0 20660
 key 26 0 20660
 tick 20
+key 31 0 20680
+key 26 1 20680
 tick 20
 key 31 1 20700
-key 33 0 20700
-key 26 1 20700
+key 26 0 20700
 tick 20
 key 31 0 20720
-key 33 1 20720
-key 26 0 20720
+key 26 1 20720
 tick 20
 key 31 1 20740
-key 33 0 20740
+key 26 0 20740
+tick 20
+key 31 0 20760
+key 33 1 20760
+key 26 1 20760
+tick 20
+key 31 1 20780
+key 33 0 20780
+key 26 0 20780
+tick 20
+key 31 0 20800
+key 33 1 20800
+key 26 1 20800
+tick 20
+key 31 1 20820
+key 33 0 20820
+key 26 0 20820
+tick 20
+key 31 0 20840
+key 33 1 20840
 tick 20
 tick 20
 tick 20
 tick 20
-key 26 1 20820
+key 26 1 20920
 tick 20
 tick 20
 tick 20
 tick 20
-key 31 0 20900
+key 33 0 21000
 tick 20
-key 33 1 20920
-key 26 0 20920
+key 31 1 21020
+key 26 0 21020
 tick 20
-key 33 0 20940
-key 26 1 20940
-tick 20
-key 33 1 20960
-key 26 0 20960
-tick 20
-key 31 1 20980
-key 33 0 20980
-key 26 1 20980
-tick 20
-key 31 0 21000
-key 33 1 21000
-key 26 0 21000
-tick 20
-tick 20
-key 31 1 21040
-key 33 0 21040
+key 31 0 21040
 key 26 1 21040
 tick 20
-key 31 0 21060
-key 33 1 21060
+key 31 1 21060
 key 26 0 21060
 tick 20
-key 31 1 21080
-key 33 0 21080
+key 31 0 21080
+key 33 1 21080
+key 26 1 21080
 tick 20
+key 31 1 21100
+key 33 0 21100
+key 26 0 21100
 tick 20
+key 31 0 21120
+key 33 1 21120
+key 26 1 21120
 tick 20
+key 31 1 21140
+key 33 0 21140
+key 26 0 21140
 tick 20
+key 31 0 21160
+key 33 1 21160
 key 26 1 21160
 tick 20
+key 31 1 21180
+key 33 0 21180
+key 26 0 21180
+tick 20
+key 31 0 21200
+key 26 1 21200
+tick 20
+key 31 1 21220
+key 26 0 21220
 tick 20
 tick 20
 tick 20
-key 31 0 21240
 tick 20
-key 33 1 21260
-key 26 0 21260
 tick 20
-key 33 0 21280
-key 26 1 21280
-tick 20
-key 33 1 21300
-key 26 0 21300
-tick 20
-key 31 1 21320
-key 33 0 21320
-key 26 1 21320
 tick 20
 key 31 0 21340
-key 33 1 21340
-key 26 0 21340
-tick 20
-key 31 1 21360
-key 33 0 21360
-key 26 1 21360
-tick 20
-key 31 0 21380
-key 33 1 21380
-key 26 0 21380
 tick 20
 tick 20
-key 31 1 21420
-key 33 0 21420
-key 26 1 21420
-tick 20
-key 31 0 21440
-key 26 0 21440
-tick 20
-key 31 1 21460
-key 26 1 21460
-tick 20
-key 31 0 21480
-key 26 0 21480
-tick 20
-key 26 1 21500
-tick 20
-key 33 1 21520
-key 26 0 21520
-tick 20
-key 33 0 21540
-key 26 1 21540
-tick 20
-key 33 1 21560
-key 26 0 21560
-tick 20
-key 31 1 21580
-key 33 0 21580
-key 26 1 21580
-tick 20
-key 31 0 21600
-key 26 0 21600
 tick 20
 tick 20
-key 33 1 21640
-key 26 1 21640
-tick 20
-key 33 0 21660
-key 26 0 21660
-tick 20
-key 33 1 21680
-key 26 1 21680
 tick 20
 tick 20
-key 31 1 21720
-key 33 0 21720
-key 26 0 21720
 tick 20
-key 31 0 21740
-key 33 1 21740
-key 26 1 21740
 tick 20
-key 31 1 21760
-key 33 0 21760
-key 26 0 21760
 tick 20
-key 31 0 21780
-key 33 1 21780
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+tick 20
+key 33 1 21760
+tick 20
 key 26 1 21780
 tick 20
-key 31 1 21800
-key 33 0 21800
-key 26 0 21800
 tick 20
-key 31 0 21820
-key 26 1 21820
+key 31 1 21820
+key 33 0 21820
+key 26 0 21820
 tick 20
-key 31 1 21840
-key 26 0 21840
+key 31 0 21840
+key 33 1 21840
+key 26 1 21840
 tick 20
-key 31 0 21860
-key 26 1 21860
+key 31 1 21860
+key 33 0 21860
+key 26 0 21860
 tick 20
-key 31 1 21880
-key 26 0 21880
+key 31 0 21880
 tick 20
-key 31 0 21900
 key 33 1 21900
-key 26 1 21900
 tick 20
-key 31 1 21920
-key 33 0 21920
-key 26 0 21920
 tick 20
-key 31 0 21940
-key 33 1 21940
-key 26 1 21940
 tick 20
-key 31 1 21960
-key 33 0 21960
-key 26 0 21960
-tick 20
-key 31 0 21980
-key 33 1 21980
+key 26 1 21960
 tick 20
 tick 20
 tick 20
 tick 20
+key 31 1 22040
+key 33 0 22040
+key 26 0 22040
+tick 20
+key 31 0 22060
 key 26 1 22060
 tick 20
+key 31 1 22080
+key 26 0 22080
 tick 20
+key 31 0 22100
+key 26 1 22100
 tick 20
+key 31 1 22120
+key 26 0 22120
 tick 20
-key 33 0 22140
+key 31 0 22140
+key 33 1 22140
+key 26 1 22140
 tick 20
 key 31 1 22160
+key 33 0 22160
 key 26 0 22160
 tick 20
-key 31 0 22180
-key 26 1 22180
 tick 20
-key 31 1 22200
-key 26 0 22200
+key 31 0 22200
+key 33 1 22200
+key 26 1 22200
 tick 20
-key 31 0 22220
-key 33 1 22220
-key 26 1 22220
+key 31 1 22220
+key 33 0 22220
+key 26 0 22220
 tick 20
-key 31 1 22240
-key 33 0 22240
-key 26 0 22240
+key 31 0 22240
+key 26 1 22240
 tick 20
-key 31 0 22260
-key 33 1 22260
-key 26 1 22260
+key 31 1 22260
+key 26 0 22260
 tick 20
-key 31 1 22280
-key 33 0 22280
-key 26 0 22280
+key 31 0 22280
+key 26 1 22280
 tick 20
-key 31 0 22300
-key 33 1 22300
-key 26 1 22300
+key 31 1 22300
+key 26 0 22300
 tick 20
-key 31 1 22320
-key 33 0 22320
-key 26 0 22320
+key 31 0 22320
+key 33 1 22320
+key 26 1 22320
 tick 20
-key 31 0 22340
-key 26 1 22340
+key 31 1 22340
+key 33 0 22340
+key 26 0 22340
 tick 20
-key 31 1 22360
-key 26 0 22360
 tick 20
 key 31 0 22380
+key 33 1 22380
 key 26 1 22380
 tick 20
 key 31 1 22400
+key 33 0 22400
 key 26 0 22400
 tick 20
 key 31 0 22420
-key 33 1 22420
 key 26 1 22420
 tick 20
 key 31 1 22440
-key 33 0 22440
 key 26 0 22440
 tick 20
+key 31 0 22460
+key 26 1 22460
 tick 20
-key 31 0 22480
-key 33 1 22480
-key 26 1 22480
+key 31 1 22480
+key 26 0 22480
 tick 20
-key 31 1 22500
-key 33 0 22500
-key 26 0 22500
+key 31 0 22500
+key 33 1 22500
+key 26 1 22500
 tick 20
-key 31 0 22520
-key 26 1 22520
+key 31 1 22520
+key 33 0 22520
+key 26 0 22520
 tick 20
-key 31 1 22540
-key 26 0 22540
 tick 20
 key 31 0 22560
+key 33 1 22560
 key 26 1 22560
 tick 20
 key 31 1 22580
+key 33 0 22580
 key 26 0 22580
 tick 20
 key 31 0 22600
-key 33 1 22600
 key 26 1 22600
 tick 20
 key 31 1 22620
-key 33 0 22620
 key 26 0 22620
 tick 20
-key 31 0 22640
-key 33 1 22640
-key 26 1 22640
-tick 20
-key 31 1 22660
-key 33 0 22660
-key 26 0 22660
-tick 20
-key 31 0 22680
 tick 20
 tick 20
 tick 20
 tick 20
+key 26 1 22720
+tick 20
+key 31 0 22740
+key 26 0 22740
+tick 20
+key 26 1 22760
+tick 20
+key 26 0 22780
+tick 20
+tick 20
+key 26 1 22820
+tick 20
+key 26 0 22840
+tick 20
+key 26 1 22860
+tick 20
+key 26 0 22880
+tick 20
+key 26 1 22900
+tick 20
+key 26 0 22920
+tick 20
+key 26 1 22940
+tick 20
+key 26 0 22960
+tick 20
+tick 20
+key 26 1 23000
+tick 20
+key 26 0 23020
+tick 20
+key 26 1 23040
+tick 20
+key 26 0 23060
+tick 20
+key 26 1 23080
+tick 20
+key 26 0 23100
+tick 20
+key 26 1 23120
+tick 20
+tick 20
+key 26 0 23160
+tick 20
+key 26 1 23180
 tick 20
 tick 20
 tick 20
+key 26 0 23240
+tick 20
+key 26 1 23260
 tick 20
 tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-key 33 1 23120
-tick 20
-key 26 1 23140
-tick 20
-tick 20
-key 31 1 23180
-key 33 0 23180
-key 26 0 23180
-tick 20
-key 31 0 23200
-key 33 1 23200
-key 26 1 23200
-tick 20
-key 31 1 23220
-key 33 0 23220
-key 26 0 23220
-tick 20
-key 31 0 23240
-key 33 1 23240
-tick 20
-tick 20
-tick 20
+key 26 0 23300
 tick 20
 key 26 1 23320
 tick 20
 tick 20
 tick 20
+key 26 0 23380
 tick 20
-key 31 1 23400
-key 33 0 23400
-key 26 0 23400
+key 26 1 23400
 tick 20
-key 31 0 23420
-key 26 1 23420
 tick 20
-key 31 1 23440
-key 26 0 23440
 tick 20
-key 31 0 23460
-key 26 1 23460
+key 26 0 23460
 tick 20
-key 31 1 23480
-key 26 0 23480
+key 26 1 23480
 tick 20
-key 31 0 23500
-key 33 1 23500
-key 26 1 23500
 tick 20
-key 31 1 23520
-key 33 0 23520
 key 26 0 23520
 tick 20
-tick 20
-key 31 0 23560
-key 33 1 23560
-key 26 1 23560
-tick 20
-key 31 1 23580
-key 33 0 23580
-key 26 0 23580
-tick 20
-key 31 0 23600
-key 26 1 23600
-tick 20
-key 31 1 23620
-key 26 0 23620
-tick 20
-key 31 0 23640
-key 26 1 23640
-tick 20
-key 31 1 23660
-key 26 0 23660
+key 26 1 23540
 tick 20
 tick 20
-key 31 0 23700
-key 33 1 23700
+tick 20
+key 26 0 23600
+tick 20
+key 26 1 23620
+tick 20
+tick 20
+tick 20
+key 26 0 23680
+tick 20
 key 26 1 23700
 tick 20
-key 31 1 23720
-key 33 0 23720
-key 26 0 23720
 tick 20
-key 31 0 23740
-key 33 1 23740
-key 26 1 23740
 tick 20
-key 31 1 23760
-key 33 0 23760
 key 26 0 23760
 tick 20
-key 31 0 23780
 key 26 1 23780
 tick 20
-key 31 1 23800
-key 26 0 23800
 tick 20
 tick 20
-key 31 0 23840
-key 33 1 23840
-key 26 1 23840
+key 26 0 23840
 tick 20
-key 31 1 23860
-key 33 0 23860
-key 26 0 23860
+key 26 1 23860
 tick 20
-key 31 0 23880
-key 33 1 23880
-key 26 1 23880
 tick 20
-key 31 1 23900
-key 33 0 23900
 key 26 0 23900
 tick 20
-key 31 0 23920
-key 33 1 23920
 key 26 1 23920
 tick 20
-key 31 1 23940
-key 33 0 23940
 key 26 0 23940
+# round 1: land 2, fuel 1401, score 350
 tick 20
 tick 20
-key 31 0 23980
-key 26 1 23980
 tick 20
-key 31 1 24000
-key 26 0 24000
 tick 20
-key 31 0 24020
-key 33 1 24020
-key 26 1 24020
 tick 20
-key 31 1 24040
-key 33 0 24040
-key 26 0 24040
 tick 20
 tick 20
-key 31 0 24080
-key 33 1 24080
-key 26 1 24080
 tick 20
-key 31 1 24100
-key 33 0 24100
-key 26 0 24100
 tick 20
-key 31 0 24120
-key 33 1 24120
-key 26 1 24120
 tick 20
-key 33 0 24140
-key 26 0 24140
 tick 20
 tick 20
-key 33 1 24180
-key 26 1 24180
 tick 20
-key 31 1 24200
-key 33 0 24200
-key 26 0 24200
 tick 20
-key 26 1 24220
 tick 20
-key 26 0 24240
 tick 20
-key 26 1 24260
 tick 20
-key 31 0 24280
-key 26 0 24280
 tick 20
-key 26 1 24300
 tick 20
-key 26 0 24320
 tick 20
 tick 20
-key 26 1 24360
 tick 20
-key 26 0 24380
 tick 20
-key 26 1 24400
 tick 20
-key 26 0 24420
 tick 20
-key 26 1 24440
+key 34 1 24440
 tick 20
-key 26 0 24460
 tick 20
 tick 20
-key 26 1 24500
 tick 20
-key 26 0 24520
 tick 20
-key 26 1 24540
 tick 20
-key 26 0 24560
 tick 20
-key 26 1 24580
 tick 20
-key 26 0 24600
 tick 20
-key 26 1 24620
 tick 20
-key 26 0 24640
 tick 20
 tick 20
-key 26 1 24680
 tick 20
-key 26 0 24700
 tick 20
-key 26 1 24720
 tick 20
-key 26 0 24740
 tick 20
-key 26 1 24760
 tick 20
-key 26 0 24780
 tick 20
 tick 20
-key 26 1 24820
 tick 20
-key 26 0 24840
 tick 20
-key 26 1 24860
 tick 20
-key 26 0 24880
 tick 20
-key 26 1 24900
 tick 20
-key 26 0 24920
 tick 20
-key 26 1 24940
 tick 20
-key 26 0 24960
 tick 20
 tick 20
-key 26 1 25000
 tick 20
 tick 20
-key 26 0 25040
 tick 20
-key 26 1 25060
 tick 20
 tick 20
 tick 20
-key 26 0 25120
 tick 20
-key 26 1 25140
 tick 20
 tick 20
-key 26 0 25180
 tick 20
-key 26 1 25200
 tick 20
 tick 20
 tick 20
-key 26 0 25260
 tick 20
-key 26 1 25280
 tick 20
 tick 20
 tick 20
-key 26 0 25340
 tick 20
-key 26 1 25360
 tick 20
 tick 20
 tick 20
-key 26 0 25420
 tick 20
-key 26 1 25440
 tick 20
 tick 20
-key 26 0 25480
 tick 20
-key 26 1 25500
 tick 20
 tick 20
 tick 20
-key 26 0 25560
 tick 20
-key 26 1 25580
 tick 20
 tick 20
 tick 20
-key 26 0 25640
 tick 20
-# round 1: land 2, fuel 1363, score 350
 tick 20
 tick 20
 tick 20
@@ -2713,7 +2566,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 34 1 26160
 tick 20
 tick 20
 tick 20
@@ -2878,6 +2730,8 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 27 1 29440
+key 34 0 29440
 tick 20
 tick 20
 tick 20
@@ -2964,8 +2818,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 27 1 31160
-key 34 0 31160
 tick 20
 tick 20
 tick 20
@@ -3080,7 +2932,11 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 4 1 33440
+key 4 0 33440
+key 27 0 33440
 tick 20
+key 27 1 33460
 tick 20
 tick 20
 tick 20
@@ -3131,6 +2987,10 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 30 1 34460
+key 27 0 34460
+key 26 1 34460
+key 26 0 34460
 tick 20
 tick 20
 tick 20
@@ -3166,11 +3026,7 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 4 1 35160
-key 4 0 35160
-key 27 0 35160
 tick 20
-key 27 1 35180
 tick 20
 tick 20
 tick 20
@@ -3185,6 +3041,10 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 1 1 35460
+key 30 0 35460
+key 25 1 35460
+key 25 0 35460
 tick 20
 tick 20
 tick 20
@@ -3221,10 +3081,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 30 1 36180
-key 27 0 36180
-key 26 1 36180
-key 26 0 36180
 tick 20
 tick 20
 tick 20
@@ -3239,6 +3095,10 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 4 1 36460
+key 1 0 36460
+key 34 1 36460
+key 34 0 36460
 tick 20
 tick 20
 tick 20
@@ -3275,10 +3135,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 1 1 37180
-key 30 0 37180
-key 25 1 37180
-key 25 0 37180
 tick 20
 tick 20
 tick 20
@@ -3293,6 +3149,9 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 31 1 37460
+key 0 1 37460
+key 31 0 37460
 tick 20
 tick 20
 tick 20
@@ -3305,6 +3164,10 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 0 0 37700
+key 33 1 37700
+key 5 1 37700
+key 33 0 37700
 tick 20
 tick 20
 tick 20
@@ -3317,11 +3180,16 @@ tick 20
 tick 20
 tick 20
 tick 20
+key 5 0 37940
+key 4 0 37940
+key 46 1 37940
 tick 20
 tick 20
 tick 20
 tick 20
 tick 20
+key 46 0 38040
+key 27 1 38040
 tick 20
 tick 20
 tick 20
@@ -3329,10 +3197,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 4 1 38180
-key 1 0 38180
-key 34 1 38180
-key 34 0 38180
 tick 20
 tick 20
 tick 20
@@ -3383,9 +3247,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 31 1 39180
-key 0 1 39180
-key 31 0 39180
 tick 20
 tick 20
 tick 20
@@ -3398,10 +3259,6 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 0 0 39420
-key 33 1 39420
-key 5 1 39420
-key 33 0 39420
 tick 20
 tick 20
 tick 20
@@ -3414,16 +3271,11 @@ tick 20
 tick 20
 tick 20
 tick 20
-key 5 0 39660
-key 4 0 39660
-key 46 1 39660
 tick 20
 tick 20
 tick 20
 tick 20
 tick 20
-key 46 0 39760
-key 27 1 39760
 tick 20
 tick 20
 tick 20
@@ -4369,55 +4221,7 @@ tick 20
 tick 20
 tick 20
 tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-tick 20
-key 27 0 59620
+key 27 0 58660
 # round 2: crash 0, fuel 0, score 350
 tick 20
 tick 20

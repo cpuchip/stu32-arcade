@@ -7,7 +7,7 @@ import math
 W = 400
 Q = 65536
 G, A = 655, 1500
-VY, VX = 26214, 13107
+VY, VX = 32768, 19660
 VMAX = 4 * Q
 TOP = -200 * Q
 FUEL0, CRASH_COST = 2000, 200
@@ -113,7 +113,7 @@ def contact(s, verts):
 
 def judge(s, verts, pads):
     """('land', the pad's multiplier, its y) or ('crash', 0, 0)."""
-    if s['a'] != 0 or abs(s['vy']) > VY or abs(s['vx']) > VX:
+    if s['a'] not in (23, 0, 1) or abs(s['vy']) > VY or abs(s['vx']) > VX:
         return 'crash', 0, 0
     pts = outline(s)
     feet = [pts[f][0] % (W * Q) for f in FEET]
@@ -168,7 +168,7 @@ def step(s, verts, pads):
         return None
     r = judge(s, verts, pads)
     if r[0] == 'land':
-        s['y'] = r[2] * Q - 6 * Q
+        s['y'], s['a'] = r[2] * Q - 6 * Q, 0
     return r[:2]
 
 

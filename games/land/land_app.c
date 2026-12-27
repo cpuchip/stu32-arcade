@@ -321,7 +321,7 @@ static void box(ls027_frame *f, int y, int h)
     draw_frame_rect(f, 80, y, 240, h, 1);
 }
 
-/* why the ship crashed, the first that holds: a speed (its number is the top line's, which reads 20 or 10 as soon as
+/* why the ship crashed, the first that holds: a speed (its number is the top line's, which reads 25 or 15 as soon as
  * it is over the limit, and is said here without its sign), the tilt, or the ground it met */
 static void draw_why(ls027_frame *f, const land_ship *s)
 {
@@ -332,15 +332,15 @@ static void draw_why(ls027_frame *f, const land_ship *s)
         why = s->vy > 0 ? "TOO FAST DOWN" : "TOO FAST UP";
         *e++ = 'V';
         e = number(e, abs(s->vy) * 50 / LAND_Q);
-        strcpy(e, ", LANDS UNDER 20   ");
+        strcpy(e, ", LANDS UNDER 25   ");
     } else if (s->vx > LAND_VX || s->vx < -LAND_VX) {
         why = "TOO FAST SIDEWAYS";
         *e++ = 'H';
         e = number(e, abs(s->vx) * 50 / LAND_Q);
-        strcpy(e, ", LANDS UNDER 10   ");
+        strcpy(e, ", LANDS UNDER 15   ");
     } else {
         *e = '\0';
-        if (s->a != 0)
+        if (land_tilt(s) > LAND_TILT)
             why = "NOT UPRIGHT";
     }
     strcat(t, fuel);

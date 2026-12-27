@@ -8,7 +8,7 @@ import sys
 
 Q = 65536
 G = 655
-VY, VX = 26214, 13107
+VY, VX = 32768, 19660
 # a pad from 100 to 200 px at y 200, the ground falling away on both sides
 PAD = '0,226 100,200 200,200 400,226'
 # a peak 36 px high and 20 px wide, narrower than the ship: at x 150 its tip is 4 px above the ship's reference point
@@ -39,8 +39,10 @@ CASES = [
     ('vx exactly -VX', on_pad(1000, vx=-VX), 'land 5'),
     ('vx one under -VX', on_pad(1000, vx=-VX - 1), 'crash 0'),
     ('upright, 2 px into the pad', on_pad(1000, deeper=2), 'land 5'),
-    ('one step right of upright (a = 1), 2 px in', on_pad(1000, a=1, deeper=2), 'crash 0'),
-    ('one step left of upright (a = 23), 2 px in', on_pad(1000, a=23, deeper=2), 'crash 0'),
+    ('one step right of upright (a = 1), 2 px in', on_pad(1000, a=1, deeper=2), 'land 5'),
+    ('one step left of upright (a = 23), 2 px in', on_pad(1000, a=23, deeper=2), 'land 5'),
+    ('two steps right of upright (a = 2), 2 px in', on_pad(1000, a=2, deeper=2), 'crash 0'),
+    ('two steps left of upright (a = 22), 2 px in', on_pad(1000, a=22, deeper=2), 'crash 0'),
     ('the right foot exactly at the pad end', on_pad(1000, right_foot_px=200), 'land 5'),
     ('the right foot one pixel past the pad end', on_pad(1000, right_foot_px=201), 'crash 0'),
     ('the left foot exactly at the pad start', on_pad(1000, right_foot_px=100 + 12), 'land 5'),

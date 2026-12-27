@@ -181,7 +181,7 @@ enum land_end land_step(land_ship *s, const land_terrain *t, int *mult)
     bool poke = vertex_inside(pts, t);
     if (!under && !poke)
         return LAND_FLYING;
-    if (s->a != 0 || s->vy > LAND_VY || s->vy < -LAND_VY || s->vx > LAND_VX || s->vx < -LAND_VX)
+    if (land_tilt(s) > LAND_TILT || s->vy > LAND_VY || s->vy < -LAND_VY || s->vx > LAND_VX || s->vx < -LAND_VX)
         return LAND_CRASHED;
     for (int k = 0; k < LAND_PADS; k++) {
         const land_pad *p = &t->pad[k];
@@ -194,6 +194,7 @@ enum land_end land_step(land_ship *s, const land_terrain *t, int *mult)
         }
         if (on_pad) {
             s->y = (p->y - 6) * LAND_Q;
+            s->a = 0;
             *mult = p->mult;
             return LAND_LANDED;
         }

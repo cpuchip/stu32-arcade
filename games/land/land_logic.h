@@ -12,8 +12,9 @@
 #define LAND_W 400
 #define LAND_G 655
 #define LAND_A 1500
-#define LAND_VY 26214         /* the landing limits, down and across */
-#define LAND_VX 13107
+#define LAND_VY 32768         /* the landing limits: down, across, and turns off upright */
+#define LAND_VX 19660
+#define LAND_TILT 1
 #define LAND_FUEL 2000
 #define LAND_CRASH_COST 200
 #define LAND_TURN_STEPS 4
@@ -51,6 +52,12 @@ typedef struct {
 } land_ship;
 
 extern const int16_t land_sin[24], land_cos[24];
+/* turns off upright, 0-12 */
+static inline int land_tilt(const land_ship *s)
+{
+    return s->a > 12 ? 24 - s->a : s->a;
+}
+
 extern const int8_t land_outline_px[LAND_OUTLINE][2];
 
 void land_make_terrain(land_terrain *t, uint64_t seed, uint32_t round);

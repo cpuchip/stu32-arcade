@@ -9,7 +9,7 @@ screen are ours. This is Land's design and the checks that will judge it, writte
 ## A round
 
 The ship starts near the top of one screen of terrain with some sideways speed. The player turns it with 4 and 6
-(or SOFT1 and SOFT6) and fires its engine with 8 (or 7, 9, ×, GOLD, SOFT2 or SOFT5) to set it down on one of three flat pads, upright and slowly. A landing scores 50 times
+(or SOFT1 and SOFT6) and fires its engine with 8 (or 7, 9, ×, GOLD, SOFT2 or SOFT5) to set it down on one of three flat pads, nearly upright and slowly. A landing scores 50 times
 the pad's multiplier: the narrowest pad is ×5, the middle ×3, the widest ×2. Then a new terrain is drawn and the
 ship starts again from the top.
 
@@ -53,7 +53,10 @@ default fp-contract lets the Xtensa build fuse a multiply and an add, and a valu
      terrain), and when `y` is above −200 px (`y` < −200 px) it is set to −200 px and `vy` to 0;
   6. the contact test below.
 - **The constants.** `G` = 655 (0.01 px a step², 25 px/s²); `A` = 1,500, about 2.3 G; the landing limits
-  `VY` = 26,214 (0.4 px a step, 20 px/s, downward) and `VX` = 13,107 (0.2 px a step, 10 px/s, either way).
+  `VY` = 32,768 (0.5 px a step, 25 px/s, downward) and `VX` = 19,660 (0.3 px a step, 15 px/s, either way).
+- **Easier since 2026-12-27** (Michael, 12-26: "Its really hard on a phone"). Until then the limits were 20 and 10 px/s
+  and the ship had to be exactly upright. Tests with a simulated clumsy thumb (`tools/land_thumb.c`) named the tilt: it ended
+  most of the simulated flights, whatever the flying style, and wider speed limits alone helped little.
 
 ## The ship and the contact test
 
@@ -71,14 +74,14 @@ bits; a vertex is tested at its x and at x ± 400 px, for the wrap). The second 
 ship poking between two of its points.
 
 At contact the round ends. It is a **landing** when all of these hold, and a **crash** otherwise:
-- the ship is upright (`a` = 0);
+- the ship is upright or one turn (15°) off it: `a` is 0, 1 or 23;
 - |vy| ≤ VY and |vx| ≤ VX;
 - both feet are over the same pad: each foot's x is within the pad's ends, inclusive.
 
 A vertex inside the outline with both feet over one pad cannot happen (a pad is one flat segment, so its only
 vertices are its ends, on the feet's line), so it needs no rule of its own.
 
-A landing sets the ship on the pad (`y` = pad y − 6 px).
+A landing sets the ship on the pad, upright (`y` = pad y − 6 px, `a` = 0).
 
 ## Making a terrain
 
@@ -153,7 +156,7 @@ LAND, folder GAMES, MIT. `tests/land_trace.c` prints what the oracle prints.
    how far out the approach starts, how high it holds while centring). Its keys, replayed through the C, must land on the same step. The
    control: given too little fuel (say 100), it must fail, and the check must report the failure.
 3. **The landing rule at its edges**: |vy| = VY lands and VY + 1 crashes, falling and rising; the same for VX;
-   `a` = 1 and 23 crash; a foot exactly at a pad's end lands and one pixel past it crashes; a vertex poking into the
+   `a` = 1 and 23 land and leave the ship upright, 2 and 22 crash; a foot exactly at a pad's end lands and one pixel past it crashes; a vertex poking into the
    outline crashes even with every point above the ground; a foot 1/65,536 px above a rising slope flies on, where
    rounding the ground down instead of toward 0 would touch. In both the C and the model. The fuzz in check 1 adds
    dives that reach the speed clamp.
@@ -174,6 +177,8 @@ LAND, folder GAMES, MIT. `tests/land_trace.c` prints what the oracle prints.
    script reaches.
 
 ## On the S3 (soroban's board, 2026-10-10, scripts/device_land.sh)
+
+Measured with the rules before 2026-12-27; the easier landing changes both scripts' frames, so the bench is to be run again.
 
 device/landbench plays both app scripts on the chip through apps.h's calls, with each script's seed and save as the
 runner gives them, and hashes every frame as the runner's `-hashes` does. Both match oracle/land/frames: play 3,092
