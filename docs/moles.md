@@ -41,6 +41,7 @@ in gentle and middle that costs nothing.
 | 4/SOFT1 and 6/SOFT6 on the title | move the choice one picture left or right: gentle, middle, full; it stops at the ends |
 | 0 on the title | the digits on the moles, on or off |
 | ENTER | starts a game from the title, or a new one after the end |
+| ← | in a game, stops it; ← again ends it, any other key plays on; after the end, back to the title (docs/pause.md, 2026-12-29) |
 | C | the framework's: saves and ends the game |
 
 **The digits (the option abacus proposed).** With it on, a mole that is all the way up (not rising, bonked or sinking) shows its key's digit on its front, so the
@@ -159,7 +160,7 @@ below is a rule, and the C and the model both follow it.
   so the level can be counted, the chosen one in a thick frame; the 4 and 6 keycaps with arrows (they
   pick); the 0 keycap with a small mole and, when the digits are on, a 7 beside it; the ENTER keycap blinking, and each level's best once there is one, under its picture. Since 2026-12-25 it also shows the nine keys that
   hit, 7 8 9 over 4 5 6 over 1 2 3 as the calculator has them, with a small mole and HIT beside them, and a C keycap with
-  ENDS, for the grown-up beside the player. The title opens on gentle; after the end,
+  ENDS and an ← keycap with PAUSE, for the grown-up beside the player. The title opens on gentle; after the end,
   ENTER starts the same level again.
 - **The end (middle and full):** every mole drawn down in its hole (the rules leave some sinking; the screen shows them gone), this game's tally and the best, and after 0.5 s (by the key's time) the ENTER
   keycap blinking.

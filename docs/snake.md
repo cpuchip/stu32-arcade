@@ -20,6 +20,7 @@ runs into its own body. It speeds up as it eats. The score is the food eaten. A 
 | 8 2 4 6 | in 8 2 4 6: turn up, down, left, right |
 | 4 or 6 on the title | change the mode |
 | ENTER | starts a game from the title, or a new one after the end |
+| ← | in a game, stops it; ← again ends it, any other key plays on; after the end, back to the title (docs/pause.md, 2026-12-29) |
 | C | the framework's: saves and ends the game |
 
 ## The rules (all integers)
@@ -59,8 +60,8 @@ runs into its own body. It speeds up as it eats. The score is the food eaten. A 
 - The grid below, framed by a line (its top edge under the top line): each cell 10 × 10 px from (0, 20); the body
   as 8 × 8 squares, the head as an 8 × 8 outline with a dot, the food as a hollow diamond 7 px across.
 - At death: GAME OVER with the score and the best; at the win: FULL, the same. ENTER at least 0.5 s after the end
-  (by the key's own time) plays again; ENTER during play does nothing.
-- The title: SNAKE, the mode and its keys, how to change it (4 or 6 there), ENTER PLAYS and C ENDS (since 2026-12-25),
+  (by the key's own time) plays again; ENTER during play does nothing (in a stopped game it plays on).
+- The title: SNAKE, the mode and its keys, how to change it (4 or 6 there), ENTER PLAYS, ← PAUSES and C ENDS,
   and the best once there is one.
 - Sound: a short beep for each food (660 Hz, 30 ms), but the food that fills the grid plays the win's tune instead;
   a falling tune at death (392, 330, 262 Hz), a rising one at the win (523, 659, 784, 1047 Hz).

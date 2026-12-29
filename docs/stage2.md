@@ -84,7 +84,7 @@ the best shown, ENTER or 8 plays), the game, a finish screen (FINISH or NEW BEST
 babalcore's own InputSteer (4 left as id 1, 6 right as id 2) and InputJump (8 and ENTER on the
 press) at their own ms; a tick's step is clamped to 100 ms (quirks 7 and 8); rows are made a
 few a tick (100 to 200 ahead, as babalgame keeps them) instead of 100 at once; a tone a tick
-(finish, fall, overdrive, boost, high score, a thousand, land). The save: magic, version, the
+(finish, fall, overdrive, boost, high score, a thousand, land). Since 2026-12-29 ← stops a game (docs/pause.md). The save: magic, version, the
 skill, the best per skill, the games played (28 of 64 bytes). ctx: 23,944 bytes on the host.
 
 The oracle (`make appcheck`, oracle/app_check.sh): tools/apphost.c plays seeded app scripts

@@ -33,6 +33,7 @@ medium and 96% of hard (20,000 seeds each); it is not complete, so the share tha
 | 5, ENTER | open the cell under the cursor (on an opened number: open its neighbours, as above) |
 | 0 | in a game: a flag on the closed cell under the cursor, or off. On the title and after the end: the settings **(rev 2)** |
 | ENTER | starts a game from the title, or a new one after the end |
+| ← | in a game, stops it; ← again ends it, any other key only goes on, with nothing opened; after the end and in the settings, back to the title (docs/pause.md, 2026-12-29) |
 | C | the framework's: saves and ends the game |
 
 ## The boards (rev 2)
@@ -110,7 +111,7 @@ These rules only ever draw true conclusions, so a board it clears is one a playe
 
 The title shows MINES, the keys, the board chosen (for example `MEDIUM 16 X 16, 40 MINES`) and under it the rules
 (`EVERY BOARD NEEDS NO GUESS`, or `CLASSIC RULES: A BOARD MAY NEED A GUESS`), `ENTER PLAYS  0 SETTINGS  C ENDS` (C ENDS since
-2026-12-25), and the best for that board and rule once there is one. 0 on the title, or after the end
+2026-12-25), `← IN A GAME PAUSES IT`, and the best for that board and rule once there is one. 0 on the title, or after the end
 (once ENTER would play again), opens the settings page:
 
 | row | values | shown as |

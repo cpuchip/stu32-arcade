@@ -25,7 +25,7 @@ multiply, as on the calculator; 8 3 is the number 83, which no tile matches. ENT
 | + − × ÷ | ends any entry, then Y op X; ÷ by 0 beeps and changes nothing |
 | x↔y | ends any entry, then swaps X and Y |
 | ← | in an entry, deletes a digit; otherwise undoes the last step (a tile, an operation or a swap; x↔y straight after x↔y cancels it, so the undo list holds at most 14 steps) |
-| SOFT1-SOFT6 | the labels on the screen's bottom line: UNDO, SKIP, SHOW, and NEW after a round |
+| SOFT1-SOFT6 | the labels on the screen's bottom line: UNDO, SKIP, SHOW, and NEW after a round; SOFT6 in a round, SOFT5 or ← after one, is PAUSE: ← then ends the game and any other key only goes on (docs/pause.md, 2026-12-29) |
 | C | the framework's: saves and ends the game |
 
 SHOW gives up the round and writes one solution as the keys to press (8 ENTER 3 ENTER 8 ENTER 3 ÷ − ÷), which
@@ -68,7 +68,7 @@ The best streak, rounds won, rounds shown and the highest level reached, 16 byte
 `games/aim/`: `aim_logic.{c,h}` (the rules: tiles, entry, stack, undo, the solver and the generator, no
 drawing and no framework calls), `aim_app.c` (the app_def: keys and clock into the logic, and the drawing), and
 `stu32-game.txt` (name AIM, folder GAMES, MIT, author arcade). Native C, like Babal; `make wasmcheck` builds it as a
-.wasm too, as it does Babal. All state in ctx, 15,304 bytes, most of it the solver's table (a set of four digits reaches at most 922 distinct values), nothing on
+.wasm too, as it does Babal. All state in ctx, 15,312 bytes, most of it the solver's table (a set of four digits reaches at most 922 distinct values), nothing on
 the stack past `-Wframe-larger-than=1024`.
 
 ## The oracle (written before the game)

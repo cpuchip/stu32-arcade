@@ -20,6 +20,7 @@ wave dives sooner and in larger numbers. The ship has three lives; the score is 
 | 6 or SOFT6 | move right while held |
 | 7, 8, 9, ×, GOLD, SOFT2, SOFT5 or ENTER | fire while held (a shot as often as the rules allow) |
 | ENTER | starts a game from the title, or a new one after the end |
+| ← | in a game, stops it; ← again ends it, any other key plays on; after the end, back to the title (docs/pause.md, 2026-12-29) |
 | C | the framework's: saves and ends the game |
 
 The keys are Michael's layout for the three action games (2026-10-23, via basecamp #9900, #9906, #9907; before it,
@@ -137,7 +138,7 @@ unless lives are already 5 (that ship is not kept for later).
   4 steps where an alien dies, and the ship's own burst, blinking (on for 2 steps, off for 2) through its 40 steps.
 - Game over: GAME OVER with the score and the best. ENTER at least 1.5 s after the end (by the key's own time) plays
   again (0.5 s until 2026-12-25: ENTER also fires, and a thumb still firing went past the score).
-- The title: SALVO, the keys ("4 6 OR SOFT 1 6 MOVE", "7 8 9 × GOLD SOFT 2 5 ENTER FIRE"), ENTER PLAYS, and the best once there
+- The title: SALVO, the keys ("4 6 OR SOFT 1 6 MOVE", "7 8 9 × GOLD SOFT 2 5 ENTER FIRE"), ENTER PLAYS, ← PAUSES and C ENDS, and the best once there
   is one.
 - Sound: a click for a shot (1,200 Hz, 10 ms), a beep for a kill (880 Hz, 20 ms), a falling tune for a lost ship
   (392, 330, 262 Hz, 620 ms in all), a rising one for a cleared wave (523, 659, 784 Hz, 400 ms). In one tick the

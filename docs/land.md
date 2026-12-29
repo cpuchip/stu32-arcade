@@ -22,6 +22,8 @@ more (to no less than 0). The game ends when a round ends with the tank empty. A
 | 6 or SOFT6 | the same to the right |
 | 8, 7, 9, ×, GOLD, SOFT2 or SOFT5 | fires the engine while held |
 | ENTER | starts a game from the title, or a new one after the end |
+| ← | in a game, stops it; ← again ends it, any other key plays on; after the end, back to the title (docs/pause.md, 2026-12-29) |
+| 0 on the title | night: the whole picture dark for light, kept in the save |
 | C | the framework's: saves and ends the game |
 
 ## The physics (all integers)
@@ -137,8 +139,8 @@ The title says "4 6 OR SOFT 1 6 TURN" and "7 8 9 × GOLD SOFT 2 5 THRUST", as SA
 
 ## What it saves
 
-16 bytes: 'L', version 1, the best score (u32), landings (u32), crashes (u32), little-endian, then zeros. Taken
-whole or not at all.
+16 bytes: 'L', version 1, the best score (u32), landings (u32), crashes (u32), little-endian, then night (0 or 1, since
+2026-12-29; a zero that was not read before) and a zero. Taken whole or not at all; a night over 1 is day.
 
 ## Where it lives
 

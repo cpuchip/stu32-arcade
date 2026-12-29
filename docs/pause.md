@@ -23,7 +23,7 @@ and in MINES' settings, ← goes to the first screen at once. On the first scree
 - **The key that plays on also does what it does** in LAND, 3720, SALVO, SNAKE, MOLES, CATCH and BABAL: holding 4 goes on and
   moves left. In AIM and MINES it only goes on, so it can't open a cell or enter a digit nobody meant.
 - A key held when the game stops and let go while it stands still is let go; one still held goes on.
-- After the end ← is refused for the same 0.5 s as ENTER, so a press meant for the running game doesn't skip the score.
+- After the end ← is refused for as long as ENTER is (0.5 s, SALVO 1.5 s), so a press meant for the running game doesn't skip the score.
 - A best is kept when it is reached, as before; BABAL's unfinished run is put in its list when it is left, as with C. AIM's
   streak ends when a round is left.
 
@@ -49,4 +49,5 @@ that counts the part of a tick. The states are in each game's app.
 in at random places, keys pressed and let go inside them, and every frame outside the stops must be the same picture; with
 night on, the same picture turned over. Leaving at random places must show the first screen with the best kept. The saves both
 ways are read by the apps of the version before (from git). Then planted faults. BABAL's rules are checked by `oracle/app_check.sh`
-as before, now with stops in its scripts.
+as before; its stops are checked here. The words of the box, the arrow on every title and the night key are checked by
+`oracle/look_check.sh`.

@@ -204,13 +204,11 @@ to a star missed on the same tick.
 
 ## Frame, state, flash
 
-- **Rows:** the basket's 14 rows when it moves, and about 12 rows for each falling star that moved a whole pixel: in
-  gentle about 50 rows at most (21 ms); in full with 6 stars about 90 (38 ms). All under the 50 ms step. Reasoned from
-  the layout, not modelled; Rev A's bench measures them.
-- **State:** the ctx is 136 B on the host (x86-64, the SDK runner's count; the blueprint estimated about 80), the
-  same as before the levels: the third best and the reach's `last` fit in what was padding. 6 slots, the basket,
-  the counters, the draws, the bests, the flashes.
-- **Flash:** about 3 KB. Internal RAM +0.
+- **Rows:** the basket's 14 rows when it moves, about 12 rows for each falling thing that moved a whole pixel, 17 for the
+  asteroid, more for a comet's tail, and the bursts on the ground. Not modelled for the new sky; Rev A's bench measures them.
+- **State:** the ctx is 232 B on the host (x86-64); it was 136 B before the new sky.
+- **Flash:** the app file is 7.2 KB of code and tables built with -Os for x86-64, 4.7 KB before. The device's own numbers come
+  from its build. Internal RAM +0.
 
 ## The WebAssembly gate
 
