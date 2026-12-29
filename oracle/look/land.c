@@ -35,22 +35,24 @@ int main(void)
 {
     land_app.start(&c);
     show(&land_app, &c, "title");
-    const int32_t H = 13107, V = 26214; /* docs/land.md's limits, the most that lands */
-    meet("v19-h9", H, V, 0, 0, 1500);
-    meet("h-9", -H, 9000, 0, 0, 1500);
-    meet("v20", 0, V + 1, 0, 0, 1500);
-    meet("h10", H + 1, 9000, 0, 0, 1500);
-    meet("h-10", -H - 1, 9000, 0, 0, 1500);
-    meet("h-12", -16107, 9000, 0, 0, 1500);
-    meet("v-20", 0, -V - 1, 0, 0, 1500);
+    const int32_t H = 19660, V = 32767; /* docs/land.md's limits, the most that lands */
+    meet("v24-h14", H, V, 0, 0, 1500);
+    meet("h-14", -H, 9000, 0, 0, 1500);
+    meet("v25", 0, V + 1, 0, 0, 1500);
+    meet("h15", H + 1, 9000, 0, 0, 1500);
+    meet("h-15", -H - 1, 9000, 0, 0, 1500);
+    meet("h-17", -22937, 9000, 0, 0, 1500);
+    meet("v-25", 0, -V - 1, 0, 0, 1500);
     meet("v-44", 0, -58000, 0, 0, 1500);
-    meet("tilted", 1000, 9000, 1, 0, 1500);
-    meet("tilted-left", 1000, 9000, 23, 0, 1500);
+    meet("one-turn", 1000, 9000, 1, 0, 1500);
+    meet("one-turn-left", 1000, 9000, 23, 0, 1500);
+    meet("tilted", 1000, 9000, 2, 0, 1500);
+    meet("tilted-left", 1000, 9000, 22, 0, 1500);
     meet("off", 0, 9000, 0, 1, 1500);
-    meet("all-four", -16107, 58000, 1, 1, 1500);
-    meet("sideways-tilted-off", -16107, 9000, 1, 1, 1500);
-    meet("tilted-off", 0, 9000, 1, 1, 1500);
-    meet("fuel-201", 0, 9000, 1, 0, 201);
+    meet("all-four", -22937, 58000, 2, 1, 1500);
+    meet("sideways-tilted-off", -22937, 9000, 2, 1, 1500);
+    meet("tilted-off", 0, 9000, 2, 1, 1500);
+    meet("fuel-201", 0, 9000, 2, 0, 201);
     meet("fuel-200", 0, 58000, 0, 0, 200);
     meet("widest", 0, 262144, 0, 0, 100);
     return 0;

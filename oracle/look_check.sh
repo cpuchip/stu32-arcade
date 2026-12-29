@@ -5,7 +5,7 @@
 # draws it; oracle/look/look.py judges what was drawn against what the docs say, written there by hand:
 #   A every title says how to leave: C ENDS, in the size of ENTER PLAYS (a C key and ENDS in 3720, MOLES and CATCH);
 #   B MOLES' title shows the keys 1 to 9 as they lie on the calculator;
-#   C LAND says why it crashed: the ship set down by the app's own step at V 19 and H 9 (lands), V 20 and H 10 (crashes),
+#   C LAND says why it crashed: the ship set down by the app's own step at V 24 and H 14 (lands), V 25 and H 15 (crashes),
 #     with negative speeds, each reason, and several at once in their order;
 #   E 3720, MOLES and CATCH show the whole score, marks as long as they all fit and the number from there on: every score from 0 to 1,100
 #     and three long ones, on the title, in play and at the end, on every level; MINES at 999, 1,000, 1,709, 99,999 and
@@ -80,9 +80,9 @@ plant C land $L 's/ \|\| s->vx < -LAND_VX\) \{/) {/' "too fast to the left not t
 plant C land $L 's/s->vy > 0 \? "TOO FAST DOWN" : "TOO FAST UP"/"TOO FAST DOWN"/' "up called down"
 plant C land $L 's/if \(s->vy > LAND_VY/if (s->a == 0 \&\& (s->vy > LAND_VY/; s/s->vy < -LAND_VY\) \{/s->vy < -LAND_VY)) {/; s/else if \(s->vx > LAND_VX \|\| s->vx < -LAND_VX\)/else if (s->a == 0 \&\& (s->vx > LAND_VX || s->vx < -LAND_VX))/' "not upright told before the speeds"
 plant C land $L 's/if \(s->vy > LAND_VY/if (s->vx <= LAND_VX \&\& s->vx >= -LAND_VX \&\& (s->vy > LAND_VY/; s/s->vy < -LAND_VY\) \{/s->vy < -LAND_VY)) {/' "sideways told before down"
-plant C land $L 's/if \(s->a != 0\)/if (s->a == 0)/' "not upright and off the pad changed about"
-plant C land $L 's/s->vy > LAND_VY \|\|/s->vy > LAND_VY + 1 ||/' "V 20 not told at the limit"
-plant C land $L 's/s->vx > LAND_VX \|\|/s->vx > LAND_VX + 1 ||/' "H 10 not told at the limit"
+plant C land $L 's/if \(land_tilt\(s\) > LAND_TILT\)/if (land_tilt(s) <= LAND_TILT)/' "not upright and off the pad changed about"
+plant C land $L 's/s->vy > LAND_VY \|\|/s->vy > LAND_VY + 1 ||/' "V 25 not told at the limit"
+plant C land $L 's/s->vx > LAND_VX \|\|/s->vx > LAND_VX + 1 ||/' "H 15 not told at the limit"
 plant C land $L 's/c->points > 0 \? 50 : 69/50/' "the old, lower panel"
 
 # the old title: the stars that fit; the old top line and end: the tally whatever its width, 30 stars at most

@@ -15,22 +15,23 @@ CASES = list(range(0, 1101)) + [9999, 99999, 4294967295]
 
 # docs/land.md, "The screen": the ship at contact -> the headline, and the line under it
 LAND = {
-    'v19-h9': ('H9 V19', None), 'h-9': ('H-9 V6', None),
-    'v20': ('H0 V20', 'TOO FAST DOWN', 'V20, LANDS UNDER 20   -200 FUEL'),
-    'h10': ('H10 V6', 'TOO FAST SIDEWAYS', 'H10, LANDS UNDER 10   -200 FUEL'),
-    'h-10': ('H-10 V6', 'TOO FAST SIDEWAYS', 'H10, LANDS UNDER 10   -200 FUEL'),
-    'h-12': ('H-12 V6', 'TOO FAST SIDEWAYS', 'H12, LANDS UNDER 10   -200 FUEL'),
-    'v-20': ('H0 V-20', 'TOO FAST UP', 'V20, LANDS UNDER 20   -200 FUEL'),
-    'v-44': ('H0 V-44', 'TOO FAST UP', 'V44, LANDS UNDER 20   -200 FUEL'),
+    'v24-h14': ('H14 V24', None), 'h-14': ('H-14 V6', None),
+    'v25': ('H0 V25', 'TOO FAST DOWN', 'V25, LANDS UNDER 25   -200 FUEL'),
+    'h15': ('H15 V6', 'TOO FAST SIDEWAYS', 'H15, LANDS UNDER 15   -200 FUEL'),
+    'h-15': ('H-15 V6', 'TOO FAST SIDEWAYS', 'H15, LANDS UNDER 15   -200 FUEL'),
+    'h-17': ('H-17 V6', 'TOO FAST SIDEWAYS', 'H17, LANDS UNDER 15   -200 FUEL'),
+    'v-25': ('H0 V-25', 'TOO FAST UP', 'V25, LANDS UNDER 25   -200 FUEL'),
+    'v-44': ('H0 V-44', 'TOO FAST UP', 'V44, LANDS UNDER 25   -200 FUEL'),
+    'one-turn': ('H0 V6', None), 'one-turn-left': ('H0 V6', None),
     'tilted': ('H0 V6', 'NOT UPRIGHT', '-200 FUEL'), 'tilted-left': ('H0 V6', 'NOT UPRIGHT', '-200 FUEL'),
     'off': ('H0 V6', 'OFF THE PAD', '-200 FUEL'),
     # several hold: down, sideways, not upright, off the pad, in that order
-    'all-four': ('H-12 V44', 'TOO FAST DOWN', 'V44, LANDS UNDER 20   -200 FUEL'),
-    'sideways-tilted-off': ('H-12 V6', 'TOO FAST SIDEWAYS', 'H12, LANDS UNDER 10   -200 FUEL'),
+    'all-four': ('H-17 V44', 'TOO FAST DOWN', 'V44, LANDS UNDER 25   -200 FUEL'),
+    'sideways-tilted-off': ('H-17 V6', 'TOO FAST SIDEWAYS', 'H17, LANDS UNDER 15   -200 FUEL'),
     'tilted-off': ('H0 V6', 'NOT UPRIGHT', '-200 FUEL'),
     'fuel-201': ('H0 V6', 'NOT UPRIGHT', '-200 FUEL'),
-    'fuel-200': ('H0 V44', 'TOO FAST DOWN', 'V44, LANDS UNDER 20   NO FUEL LEFT'),
-    'widest': ('H0 V200', 'TOO FAST DOWN', 'V200, LANDS UNDER 20   NO FUEL LEFT'),
+    'fuel-200': ('H0 V44', 'TOO FAST DOWN', 'V44, LANDS UNDER 25   NO FUEL LEFT'),
+    'widest': ('H0 V200', 'TOO FAST DOWN', 'V200, LANDS UNDER 25   NO FUEL LEFT'),
 }
 # the line of each title that says how to leave
 ENDS = {'aim': 'ENTER PLAYS   C ENDS', 'land': 'ENTER PLAYS   C ENDS', 'snake': 'ENTER PLAYS   C ENDS',
