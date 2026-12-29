@@ -32,7 +32,6 @@ typedef struct {
 
 typedef struct {
     int state;
-    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     uint8_t level;       /* picked on the title; it opens on gentle */
     uint32_t seed;
     uint32_t best[CATCH_LEVELS], games; /* kept */
@@ -181,7 +180,6 @@ static void new_game(catch_ctx *c, uint32_t at)
     memset(c->b, 0, sizeof c->b);
     c->tune_until = 0;
     c->started = at;
-    c->played = 0;
     c->state = PLAY;
 }
 
@@ -204,7 +202,7 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
         if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
             return false;
         if (c->state == PLAY)
-            c->played += pause_played(ms, c->now, c->started);
+            c->g.acc += pause_played(ms, c->now, c->started);
         c->state = c->state == PLAY ? PAUSED : TITLE;
         return true;
     }
@@ -296,8 +294,7 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     c->now += ms;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
-    c->played = 0;
+    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began, or went on */
     c->sound = 0;
     catch_tick(&c->g, dt, each_step, c);
     /* (hz, ms), 0 a rest; the first that was heard plays */
@@ -478,7 +475,7 @@ static void draw_all(ls027_frame *f, const catch_ctx *c)
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
     } else if (c->state == PAUSED) {
-        pause_box(f);
+        pause_box_says(f, PAUSE_ARROW " OR ENTER ENDS IT"); /* the one game where ENTER ends it too */
     }
 }
 

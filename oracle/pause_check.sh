@@ -3,7 +3,8 @@
 # The way out and night (docs/pause.md), all on the host:
 #   1 a stop changes nothing: each game's own app plays its scripts twice at once, straight through and with stops at random
 #     places (oracle/pause/pause.c), and must show the same pictures, ask the same ticks, sound the same and save the same;
-#     copies are left in the stops and after the end; in LAND, 3720 and CATCH also with one of the two at night;
+#     copies are left in the stops and after the end; in LAND, 3720 and CATCH also with one of the two at night; and with the
+#     ticks where the firmware's app.c puts them, a stop must cost no time;
 #   2 the saves both ways: the app of the version before night (OLD, from git) finds its bests in a save of now, and the
 #     app of now finds them in a save of then; a save of now with a night byte of 2 is refused in 3720 and CATCH;
 #   3 planted faults, each of which must turn its check red; one that doesn't build or changes nothing is red.
@@ -38,6 +39,16 @@ build() { # build GAME GAMES_DIR OUT
     babal) d='-DTITLE_STATE=BABAL_TITLE -DPAUSED_STATE=BABAL_PAUSED -DOVER_STATE=BABAL_DONE -DHAS_OVER=0 -DEND_AT(c)=0 -DPLAYING(c)=((c)->state==BABAL_PLAY)'
          d+=' -DSTOP_KEY(c)=BACK -DCAN_STOP(c)=(!(c)->left_held&&!(c)->right_held) -DNIGHT(c)=false -DNIGHT_BYTE=-1 -DACTS=1 -DENTER_STOPS=0 -DONE_GAME=1 -DBLINKS=0 -DEND_WAIT=500 -DNOW(c)=(c)->now_ms -DHOT(c)=false' ;;
     esac
+    # the time a game has counted, less whole steps (those show), and what COUNT adds up for BABAL
+    local time='TIME(c,n)=0' count='COUNT(c)=((void)0)' box='THE_BOX=pause_box' pic=1
+    case $g in
+    salvo | rocks | moles | catch) time='TIME(c,n)=(int)(c)->g.acc' ;;
+    land | snake) time='TIME(c,n)=(int)(c)->acc' ;;
+    mines) time='TIME(c,n)=(int)((c)->seen-(c)->t0)' ;;
+    aim) time='TIME(c,n)=((c)->state==WON?(int)((c)->seen-(c)->flash_at):0)' ;;
+    babal) time='TIME(c,n)=(int)(n)' count='COUNT(c)=(counted+=(c)->state==BABAL_PLAY?(uint32_t)((c)->last_delta*1000+.5):0)' pic=0 ;;
+    esac
+    [ "$g" = catch ] && box='THE_BOX(f)=pause_box_says(f,PAUSE_ARROW" OR ENTER ENDS IT")'
     local fresh='((f)->now=(d)->now)' app=$2/$(dir_of "$g")/$g'_app.c'
     case $g in rocks | moles | catch) d=${d/BLINKS=0/BLINKS=1} ;; salvo) d=${d/END_WAIT=500/END_WAIT=1500} ;; esac
     case $g in
@@ -46,7 +57,7 @@ build() { # build GAME GAMES_DIR OUT
     babal) fresh='((f)->now_ms=(d)->now_ms)'; app=$2/babal/app/babal_app.c ;;
     esac
     # shellcheck disable=SC2046,SC2086
-    cc $SAN -ffp-contract=off $d "-DFRESH(f,d)=$fresh" "-DAPP_FILE=\"$app\"" "-DAPP=${g}_app" "-DCTX=${g}_ctx" $(incs "$g" "$2") -I"$2/kids" -I"$FW" \
+    cc $SAN -ffp-contract=off $d "-DFRESH(f,d)=$fresh" "-D$time" "-D$count" "-D$box" "-DSAME_PICTURE=$pic" "-DAPP_FILE=\"$app\"" "-DAPP=${g}_app" "-DCTX=${g}_ctx" $(incs "$g" "$2") -I"$2/kids" -I"$FW" \
         -o "$3" "$ROOT/oracle/pause/pause.c" $(sources "$g" "$2") "$FW/draw.c" "$FW/font5x7.c" -lm 2> "$3.cc"
 }
 runner() { # runner GAME ROOT OUT: the SDK runner with a game's sources at ROOT
@@ -92,6 +103,7 @@ play() { # play BIN SCRIPTS OUT [-night]: every script, SEEDS each, side by side
 one() { # one GAME: everything for a game; its last line is GREEN or RED
     local SEEDS="1 2"
     [ "$1" = aim ] && SEEDS="1 2 3 4 5 6 7 8" # few events, and a stop has to fall in the flash after a win
+    [ "$1" = babal ] && SEEDS="1 2 3 4 5 6 7 8" # few places without a jump just before
     local g=$1 W=$B/$1 ok=1 n what file perl sel
     mkdir -p "$W/s"
     red() { echo "  RED $g: $*"; ok=0; }
@@ -100,9 +112,9 @@ one() { # one GAME: everything for a game; its last line is GREEN or RED
     n=""
     case $g in land | rocks | catch) n=1 ;; esac
     play "$W/pause" "$W/s" "$W/day.out" || red "1 a stop"
-    awk -v g="$g" '{e+=$1; s+=$2; l+=$3; o+=$4; r+=$5; a+=$6; u+=$7} END {
-        printf "  1 %s: %d runs, %d events; %d stops (%d gone on by the game'"'"'s own next key, %d keys let go inside), %d left, %d ended by the arrow after the end, %d refused too soon\n", g, NR, e, s, a, u, l, o, r
-        exit !(s >= 10 && l >= 3)}' "$W/day.out" || red "1 too few stops to mean anything"
+    awk -v g="$g" '{e+=$1; s+=$2; l+=$3; o+=$4; r+=$5; a+=$6; u+=$7; c+=$8; x+=$9} END {
+        printf "  1 %s: %d runs, %d events; %d stops (%d gone on by the game'"'"'s own next key, %d keys let go inside), %d left, %d ended by the arrow after the end, %d refused too soon; %d stops on the firmware'"'"'s clock, %d more not compared (the round ended)\n", g, NR, e, s, a, u, l, o, r, c, x
+        exit !(s >= 10 && l >= 3 && c >= 10)}' "$W/day.out" || red "1 too few stops to mean anything"
     if [ -n "$n" ]; then
         play "$W/pause" "$W/s" "$W/night.out" -night && echo "  1 $g: the same with one of the two at night, its picture turned over" || red "1 night"
         saves "$g" "$W" || red "2 the saves"
@@ -163,13 +175,17 @@ plants() { # plants GAME: SEL|FILE|PERL|WHAT a line (no | inside)
     [ "$1" = babal ] && f=babal/app/babal_app.c
     case $1 in
     salvo | rocks | moles | catch | snake)
-        echo "|$f|s/            c->played \\+= pause_played.*\\n//|the part of a tick before a stop lost"
+        local acc='c->g.acc'
+        [ "$1" = snake ] && acc='c->acc'
+        echo "|$f|s/            c->(g\\.)?acc \\+= pause_played.*\\n//|the part of a tick before a stop lost"
+        echo "|$f|s/(    uint32_t dt = .*\\n)/\$1    if (dt < ms \\&\\& $acc + dt > 100)\\n        dt = 100 - $acc;\\n/|100 ms the most for both sides of a stop"
         echo "|$f|s/            c->started = ms;\\n//|the time stood still counted"
         echo "|$f|s/    if \\(c->state != PLAY\\)\\n/    if (c->state != PLAY \\&\\& c->state != PAUSED)\\n/|the game going on under the box"
         echo "|$f|s/ms - c->end_at < AGAIN_MS\\)\\)\\n            return false;\\n        if/ms - c->end_at < 100))\\n            return false;\\n        if/|the arrow taken 0.1 s after the end"
         ;;
     land)
-        echo "|$f|s/            c->played \\+= pause_played.*\\n//|the part of a tick before a stop lost"
+        echo "|$f|s/            if \\(c->state == FLY\\)\\n                c->acc \\+= pause_played.*\\n//|the part of a tick before a stop lost"
+        echo "|$f|s/(    uint32_t dt = .*\\n)/\$1    if (dt < ms \\&\\& c->acc + dt > 100)\\n        dt = 100 - c->acc;\\n/|100 ms the most for both sides of a stop"
         echo "|$f|s/        c->started = ms;\\n//|the time stood still counted"
         echo "|$f|s/        c->end_at \\+= ms - c->paused_at;\\n//|LANDED's time running in a stop"
         echo "|$f|s/            c->was = c->state;/            c->was = FLY;/|a stop in LANDED flying on"
@@ -184,6 +200,7 @@ plants() { # plants GAME: SEL|FILE|PERL|WHAT a line (no | inside)
         ;;
     babal)
         echo "|$f|s/        c->played \\+= pause_played.*\\n//|the part of a tick before a stop lost"
+        echo "|$f|s/BABAL_PAUSED \\? 50 : 200/BABAL_PAUSED ? 200 : 200/|a stopped game that asks for its next tick in 200 ms"
         echo "|$f|s/        c->since = ms;\\n//|the time stood still counted"
         echo "|$f|s/            leave_game\\(c\\);\\n            c->state = BABAL_TITLE;/            c->state = BABAL_TITLE;/|a left run's score dropped"
         ;;

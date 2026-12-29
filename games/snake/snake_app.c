@@ -21,7 +21,6 @@ enum { TURN, ABSOLUTE }; /* the mode: TURN, the default, or 8 2 4 6 */
 
 typedef struct {
     int state;
-    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     uint64_t seed;
     uint32_t best, games; /* kept */
     uint8_t mode;         /* kept */
@@ -82,7 +81,6 @@ static void new_game(snake_ctx *c, uint32_t at)
     snake_init(&c->g, c->seed, c->games++);
     c->acc = 0;
     c->started = at;
-    c->played = 0;
     c->state = PLAY;
 }
 
@@ -95,7 +93,7 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
         if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
             return false;
         if (c->state == PLAY)
-            c->played += pause_played(ms, c->now, c->started);
+            c->acc += pause_played(ms, c->now, c->started);
         c->state = c->state == PLAY ? PAUSED : TITLE;
         return true;
     }
@@ -137,8 +135,7 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
         return 100;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
-    c->played = 0;
+    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began, or went on */
     c->acc += dt > TICK_MAX_MS ? TICK_MAX_MS : dt;
     while (c->state == PLAY && c->acc >= snake_interval(c->g.eaten)) {
         c->acc -= snake_interval(c->g.eaten);

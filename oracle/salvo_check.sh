@@ -217,7 +217,7 @@ app_plant tail11 's/for \(int i = 10; i < SAVE_BYTES; i\+\+\)/for (int i = 11; i
 app_plant short11 's/if \(n < SAVE_BYTES \|\|/if (n < 11 ||/' midsave-short "a 15-byte save taken"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' midsave-magic "a save with the wrong magic taken"
 app_plant ask50 's/return SALVO_STEP_MS - c->g.acc;/return SALVO_STEP_MS;/' play "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' play "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' play "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\)\n        c->best = g->score;\n//' midsave "the best not kept at each kill"
 app_plant softkey 's/    case APP_KEY_SOFT6: return SALVO_KS6;\n//' play "SOFT6 not steering"
 # Michael's layout (2026-10-23): each new fire key, and + left out

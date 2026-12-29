@@ -23,7 +23,7 @@ enum { TITLE, FLY, ENDED, OVER, PAUSED };
 typedef struct {
     int state;
     int was;                          /* PAUSED: the state the arrow stopped, */
-    uint32_t paused_at, played;       /* when, and what it left of a tick, for the next one (pause_played) */
+    uint32_t paused_at;               /* when */
     bool night;                       /* kept */
     uint64_t seed;
     uint32_t best, landings, crashes; /* kept */
@@ -94,7 +94,6 @@ static void new_round(land_ctx *c, int32_t fuel, uint32_t at)
     c->s.held = held;
     c->acc = 0;
     c->started = at;
-    c->played = 0;
     c->state = FLY;
 }
 
@@ -154,7 +153,8 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
         if (c->state == FLY || c->state == ENDED) {
             c->was = c->state;
             c->paused_at = ms;
-            c->played += pause_played(ms, c->now, c->started);
+            if (c->state == FLY)
+                c->acc += pause_played(ms, c->now, c->started);
             c->state = PAUSED;
         } else {
             c->state = TITLE;
@@ -225,8 +225,7 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     }
     if (c->state != FLY)
         return LAND_STEP_MS;
-    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the round began, or went on */
-    c->played = 0;
+    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the round began, or went on */
     c->acc += dt > TICK_MAX_MS ? TICK_MAX_MS : dt;
     while (c->acc >= LAND_STEP_MS && c->state == FLY) {
         c->acc -= LAND_STEP_MS;

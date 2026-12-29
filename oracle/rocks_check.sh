@@ -183,7 +183,7 @@ app_plant nonight 's/    if \(c->night\)\n        night_turn\(f\);\n//' refuse "
 app_plant nightkept 's/save\[16\] = c->night;/save[16] = 0;/' refuse "night not kept"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' $MID-magic "a save with the wrong magic taken"
 app_plant ask50 's/return ROCKS_STEP_MS - c->g.acc;/return ROCKS_STEP_MS;/' gentle "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' gentle "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' gentle "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\[g->full\]\)\n        c->best\[g->full\] = g->score;\n//' $MID "the best not kept as the score passes it"
 for k in 4:K4 SOFT1:KS1 6:K6 SOFT6:KS6 7:K7 8:K8 9:K9 SOFT2:KS2 GOLD:KG 5:K5 TIMES:KX SOFT5:KS5; do
     app_plant "no${k%:*}" "s/    case APP_KEY_${k%:*}: return ROCKS_${k#*:};\\n//" gentle "${k%:*} doing nothing"

@@ -236,7 +236,7 @@ app_plant short19 's/if \(n < SAVE_V1_BYTES \|\|/if (n < 19 ||/' $MID-short "a 1
 app_plant old16 's/if \(n < SAVE_V1_BYTES \|\|/if (n < 16 ||/' $MID-old16 "the 16-byte save from before the levels taken"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' $MID-magic "a save with the wrong magic taken"
 app_plant ask50 's/return CATCH_STEP_MS - c->g.acc;/return CATCH_STEP_MS;/' gentle "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' gentle "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' gentle "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\[g->level\]\)\n        c->best\[g->level\] = g->score;\n//' $MID "the best not kept at each catch"
 for k in 4:K4 SOFT1:KS1 6:K6 SOFT6:KS6; do
     app_plant "no${k%:*}" "s/    case APP_KEY_${k%:*}: return CATCH_${k#*:};\\n//" gentle "${k%:*} not moving the basket"
@@ -256,7 +256,7 @@ app_plant dazedfull 's/g->level == CATCH_FULL \? S_BROKE : S_DAZED/S_DAZED/' ful
 app_plant again300 's/#define AGAIN_MS 500/#define AGAIN_MS 300/' full "the end taking ENTER at 0.3 s"
 app_plant enterplay 's/key == APP_KEY_ENTER && playing/false \&\& playing/' gentle "ENTER not stopping a game"
 app_plant backend 's/        if \(c->state == TITLE \|\| \(c->state == OVER && ms - c->end_at < AGAIN_MS\)\)/        if (c->state == TITLE || c->state == OVER)/' full "the arrow refused after the end"
-app_plant lostpart 's/            c->played \+= pause_played[^\n]*\n//' gentle "the part of a tick before a stop lost"
+app_plant lostpart 's/            c->g.acc \+= pause_played[^\n]*\n//' gentle "the part of a tick before a stop lost"
 app_plant nonight 's/    if \(c->night\)\n        night_turn\(f\);\n//' gentle "night not drawn"
 app_plant nightkept 's/save\[20\] = c->night;/save[20] = 0;/' gentle "night not kept"
 app_plant nobasket 's/        basket\(f, g->bx \+ 4, CATCH_TOP/        if (0) basket(f, g->bx + 4, CATCH_TOP/' gentle "the basket not drawn"

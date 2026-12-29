@@ -39,6 +39,7 @@ ENDS = {'aim': ['ENTER PLAYS   C ENDS'], 'land': [f'ENTER PLAYS  {ARROW} PAUSES 
         'salvo': [f'ENTER PLAYS  {ARROW} PAUSES  C ENDS'], 'mines': ['ENTER PLAYS  0 SETTINGS  C ENDS', f'{ARROW} IN A GAME PAUSES IT']}
 # docs/pause.md: what a stopped game says, in every game the same, and where
 BOX = [('T', 110, 124, 2, f'{ARROW} ENDS THE GAME'), ('T', 134, 148, 1, 'ANY OTHER KEY PLAYS ON')]
+CATCH_BOX = [('T', 92, 124, 2, f'{ARROW} OR ENTER ENDS IT'), BOX[1]]  # ENTER ends it there too
 NIGHT = {'land': 362, 'catch': 336, 'rocks': 336}      # the 0 key's x on the title, with a moon or a sun 13 px after it
 MINES_BOARDS = 3
 # 3720, MOLES, CATCH: the title's (centre, row, px, the number's scale) a level, px a life, lives a level, the end's rows and
@@ -175,7 +176,7 @@ def judge(game, name, items):
             if not z or z[0] != NIGHT[game] or not any(i[0] == 'I' and i[3:] == (11, 11) and 13 < i[1] - z[0] < 20 for i in items):
                 yield 'no 0 key with a moon or a sun beside it'
     if name == 'stopped':
-        if [i for i in items if i[0] == 'T' and 80 <= i[1] < 320 and 70 <= i[2] < 166] != BOX or ('B', 80, 70, 240, 96) not in items:
+        if [i for i in items if i[0] == 'T' and 80 <= i[1] < 320 and 70 <= i[2] < 166] != (CATCH_BOX if game == 'catch' else BOX) or ('B', 80, 70, 240, 96) not in items:
             yield 'no box of a stopped game'
         return
     if words[0] == 'title' and game in KIDS:

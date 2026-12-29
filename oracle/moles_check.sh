@@ -214,8 +214,8 @@ app_plant tail18 's/ \|\| save\[18\] > 1 \|\|/ ||/' $MID-tail18 "a save with the
 app_plant short19 's/if \(n < SAVE_BYTES \|\|/if (n < 19 ||/' $MID-short "a 19-byte save taken"
 app_plant old16 's/if \(n < SAVE_BYTES \|\|/if (n < 16 ||/' $MID-old16 "the 16-byte save from before the levels taken"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' $MID-magic "a save with the wrong magic taken"
-app_plant ask50 's/return MOLES_STEP_MS - c->g.acc;/return MOLES_STEP_MS;/' gentle "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' gentle "the first tick counting time before ENTER"
+app_plant ask50 's|return c->g.acc < MOLES_STEP_MS \? MOLES_STEP_MS - c->g.acc : 1;|return MOLES_STEP_MS;|' gentle "a tick asking 50 ms whatever is held"
+app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' gentle "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\[g->level\]\)\n        c->best\[g->level\] = g->score;\n//' $MID "the best not kept at each bonk"
 for d in 1 2 3 4 5 6 7 8 9; do
     app_plant "no$d" "s/    case APP_KEY_$d: return $d;\\n//" gentle "$d not bonking"

@@ -24,7 +24,6 @@ typedef struct {
 
 typedef struct {
     int state;
-    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     uint32_t seed;
     uint32_t best, games; /* kept */
     uint32_t now, started, end_at;
@@ -197,7 +196,6 @@ static void new_game(salvo_ctx *c, uint32_t at)
     memset(c->b, 0, sizeof c->b);
     c->tune_until = 0;
     c->started = at;
-    c->played = 0;
     c->state = PLAY;
 }
 
@@ -227,7 +225,7 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
         if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
             return false;
         if (c->state == PLAY)
-            c->played += pause_played(ms, c->now, c->started);
+            c->g.acc += pause_played(ms, c->now, c->started);
         c->state = c->state == PLAY ? PAUSED : TITLE;
         return true;
     }
@@ -272,8 +270,7 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     c->now += ms;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
-    c->played = 0;
+    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began, or went on */
     c->sound = 0;
     salvo_tick(&c->g, dt, each_step, c);
     static const uint16_t fall[] = {392, 120, 0, 40, 330, 120, 0, 40, 262, 300}; /* (hz, ms); 0: a rest */

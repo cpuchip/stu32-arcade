@@ -212,10 +212,10 @@ static uint32_t babal_tick(void *ctx, uint32_t ms)
     babal_ctx *c = ctx;
     c->now_ms += ms;
     if (c->state != BABAL_PLAY)
-        return 200;
+        return c->state == BABAL_PAUSED ? 50 : 200; /* it plays on with the next tick: soon, so both sides of a stop fit in one step */
     uint32_t step = c->played + (c->now_ms - c->since < ms ? c->now_ms - c->since : ms); /* not the time it stood still */
-    c->played = 0;
     step = step > BABAL_STEP_MAX_MS ? BABAL_STEP_MAX_MS : step;
+    c->played = 0;
     c->last_delta = (double)step / 1000.0;
     generate_ahead(c);
     adapter a = {c, (bb_instant)c->now_ms * 1000000};

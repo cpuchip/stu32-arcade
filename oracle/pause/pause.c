@@ -4,6 +4,9 @@
  * in the stops, and it plays on; from then on it must show A's picture after every event, turned over when night is on in
  * one of them. At random places a copy of B is left instead: it must stand on the first screen with A's bests kept, and a new
  * game must start from there. A copy that has ended must take the arrow when it takes ENTER (END_WAIT) and not before.
+ * After a stop B's next tick is put on A's clock there, which no calculator does. So at random places two more copies go on by
+ * the framework's own clock (app.c: the next tick comes at the last one plus what it asked for, and a key moves nothing), one
+ * with a stop and one without: once both have played as long, they must have counted the same time and show the same picture.
  * Usage: pause SCRIPT WHERE [-seed N] [-load SAVE] [-night] (WHERE seeds the places, N is the app's seed); prints one line of counts, exit 1 and a line at the first miss. */
 #include APP_FILE
 
@@ -153,6 +156,58 @@ static void leave(CTX *a, const CTX *b, int stop_key, uint32_t t)
     leaves++;
 }
 
+static int clocked, unlike;
+static uint32_t counted;                      /* BABAL has no clock of its own to read: its ticks' lengths, added up */
+
+/* ticks as app.c gives them, up to `end`: at the last one plus what it asked for */
+static void run_to(CTX *c, uint32_t *last, uint32_t *ask, uint32_t end)
+{
+    while (*ask && end - *last >= *ask) {
+        uint32_t ms = *ask;
+        *last += ms;
+        *ask = APP.tick(c, ms);
+        COUNT(c);
+    }
+}
+
+/* two copies of the game, last ticked at `last`, which asked for the next in `ask` ms: one goes on, one is stopped first */
+static void by_the_framework(const CTX *b, uint32_t last, uint32_t ask, uint32_t script_ms, uint32_t since)
+{
+    uint32_t room = ask < script_ms ? ask : script_ms;
+    if (since >= room)
+        return;
+    uint32_t t = last + since + draw_n(room - since), end = t + 250 + draw_n(250), stood = draw_n(400);
+    CTX *x = copy_of(b), *y = copy_of(b);
+    uint32_t lx = last, ax = ask, ly = last, ay = ask;
+    counted = 0;
+    run_to(x, &lx, &ax, end);
+    APP.tick(x, end - lx);
+    COUNT(x);
+    int time_x = TIME(x, counted);
+    counted = 0;
+    if (!APP.key(y, STOP_KEY(y), true, t) || y->state != PAUSED_STATE)
+        miss("the arrow doesn't stop the game (state %d)", y->state);
+    run_to(y, &ly, &ay, t + stood);
+    APP.key(y, PLUS, true, t + stood);
+    APP.key(y, PLUS, false, t + stood);
+    run_to(y, &ly, &ay, end + stood);
+    APP.tick(y, end + stood - ly);
+    COUNT(y);
+    if (x->state != b->state) {
+        unlike++;                             /* it ended, or a new round began: LANDED's time and the end's are the ticks' own */
+    } else {
+        if (y->state != x->state)
+            miss("by the framework's clock: state %d after a stop of %u ms, not %d", y->state, stood, x->state);
+        if (time_x != TIME(y, counted))
+            miss("by the framework's clock: a stop of %u ms, %u ms into a tick, took %d ms", stood, t - last, time_x - TIME(y, counted));
+        if (SAME_PICTURE)
+            same(x, y, "by the framework's clock");
+        clocked++;
+    }
+    free(x);
+    free(y);
+}
+
 int main(int argc, char **argv)
 {
     static uint8_t save[APP_SAVE_MAX];
@@ -170,7 +225,7 @@ int main(int argc, char **argv)
             nsave = (uint32_t)fread(save, 1, sizeof save, f);
             fclose(f);
         }
-    pause_box(&fbox);
+    THE_BOX(&fbox);
     CTX *a = new_ctx(save, nsave), *b = new_ctx(save, nsave);
     if (night && (!APP.key(b, ZERO, true, 0) || !NIGHT(b)))
         miss("0 doesn't bring night");
@@ -197,11 +252,20 @@ int main(int argc, char **argv)
     uint32_t off = 0, now_b = 0; /* how far B's clock is ahead, and its last tick */
     int every = n > 4000 ? n / 60 : 40, over_seen = 0;
     int games = 0, last_state = a->state;
+    uint32_t jump_at = 0; /* BABAL: the last jump key's time */
+    uint32_t key_at = 0; /* the last key's time: no stop before it */
+    uint32_t asked = 0; /* A's last tick asked for the next in this */
     for (int i = 0; i < n; i++) {
         line_no = i + 1;
-        if (PLAYING(b) && draw_n(HOT(b) ? 3 : (uint32_t)every) == 0 && (!ev[i].key || ev[i].ms - clock_a <= 100) && CAN_STOP(b)) {
+        uint32_t whole = 0; /* the tick a stop would fall in: of one over 100 ms A counts 100, B as much for each side of a stop */
+        for (int j = i; j < n && !whole; j++)
+            whole = ev[j].key ? 0 : ev[j].ms;
+        /* BABAL takes a jump pressed up to 160 ms before a landing, by the clock: a stop in that time lets it go (docs/pause.md) */
+        bool jumping = ONE_GAME && jump_at && clock_a < jump_at + 160;
+        if (PLAYING(b) && !jumping && whole <= 100 && draw_n(HOT(b) ? 3 : (uint32_t)every) == 0 && (!ev[i].key || ev[i].ms - clock_a <= 100) && CAN_STOP(b)) {
             /* before a key, or somewhere in the time of the tick that comes: a real key falls between two ticks */
-            uint32_t part = ev[i].key ? ev[i].ms - clock_a : draw_n(ev[i].ms), t = clock_a + part;
+            uint32_t since = key_at > clock_a ? key_at - clock_a : 0; /* 0 also after a tick that came late */
+            uint32_t part = ev[i].key ? ev[i].ms - clock_a : ev[i].ms > since ? since + draw_n(ev[i].ms - since) : ev[i].ms, t = clock_a + part;
             int stop_key = STOP_KEY(b), was = b->state;
             if (draw_n(3) == 0)
                 leave(a, b, stop_key, t + off);
@@ -251,7 +315,13 @@ int main(int argc, char **argv)
                 break;
             same(a, b, "played on");
         }
+        if (!ev[i].key && asked && asked <= 100 && ev[i].ms && now_b == clock_a + off && /* not just gone on, nor BABAL's first tick */
+             PLAYING(b) && CAN_STOP(b) && draw_n((uint32_t)(every + 1) / 2) == 0)
+            by_the_framework(b, now_b, asked, ev[i].ms, key_at > clock_a ? key_at - clock_a : 0);
         if (ev[i].key) {
+            key_at = ev[i].ms;
+            if (ev[i].down && ev[i].k != 31 && ev[i].k != 33 && ev[i].k != 0 && ev[i].k != 5 && ev[i].k != PLUS)
+                jump_at = ev[i].ms; /* every key of BABAL's but the four that steer and + */
             logging = 0;
             APP.key(a, ev[i].k, ev[i].down, ev[i].ms);
             logging = 1;
@@ -263,6 +333,7 @@ int main(int argc, char **argv)
             logging = 1;
             uint32_t ask_b = APP.tick(b, clock_a + off - now_b);
             now_b = clock_a + off;
+            asked = ask_a;
             if (ask_a != ask_b)
                 miss("A asks for %u ms and B for %u", ask_a, ask_b);
         }
@@ -301,7 +372,7 @@ int main(int argc, char **argv)
             miss("B plays a tune A doesn't: %s", sounds[1][i]);
     if (j < nsound[0])
         miss("B lacks a sound of A's: %s", sounds[0][j]);
-    printf("%d %d %d %d %d %d %d\n", n, stops, leaves, ends, refusals, acted, ups);
+    printf("%d %d %d %d %d %d %d %d %d\n", n, stops, leaves, ends, refusals, acted, ups, clocked, unlike);
     (void)inside_box;
     return 0;
 }
