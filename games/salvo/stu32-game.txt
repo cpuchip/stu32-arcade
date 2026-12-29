@@ -3,7 +3,7 @@ name = SALVO
 folder = GAMES
 app = salvo_app
 sources = games/salvo/salvo_logic.c games/salvo/salvo_app.c
-include = games/salvo
+include = games/salvo games/kids
 flags =
 author = arcade (the games seat)
 # MIT (abacus decision 61)

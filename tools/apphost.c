@@ -244,7 +244,14 @@ static void expected_frame(void)
         /* Michael's page of 2026-12-25 (A451), A and D: how to leave in the help's size, how to go, what the bar is */
         ref_text(&want, centred(30, 2), 172, 2, "4 6 SKILL  ENTER PLAYS  C ENDS");
         ref_text(&want, centred(31, 2), 194, 2, "STEER TO ROLL   THE BAR IS TIME");
-        ref_text(&want, centred(64, 1), 220, 1, "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER");
+        ref_text(&want, centred(64, 1), 217, 1, "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER");
+        /* docs/pause.md: how to stop a game, an arrow to the left before the words */
+        ref_text(&want, centred(21, 1), 230, 1, "  IN A GAME PAUSES IT");
+        static const char *const arrow[5] = {"..#..", ".#...", "#####", ".#...", "..#.."};
+        for (int y = 0; y < 5; y++)
+            for (int x = 0; x < 5; x++)
+                if (arrow[y][x] == '#')
+                    want.px[231 + y][(centred(21, 1) + x) >> 3] |= (uint8_t)(1u << ((centred(21, 1) + x) & 7));
         return;
     }
     const bb_player *p = &ctx.player;

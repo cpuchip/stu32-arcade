@@ -10,6 +10,7 @@ int main(void)
     char name[40];
     mines_app.start(&c);
     show(&mines_app, &c, "title");
+    stopped(&mines_app, &c, 22);
     for (size_t i = 0; i < sizeof secs / sizeof secs[0]; i++)
         for (int b = 0; b < MINES_BOARDS; b++) {
             memset(&c, 0, sizeof c);
@@ -24,6 +25,7 @@ int main(void)
             c.g.dealt = true;
             c.t0 = c.now;
             c.now += secs[i] * 1000 + 999;
+            c.seen = c.now;
             c.g.flags = c.g.cells; /* the mines left at their widest */
             snprintf(name, sizeof name, "play %d %u", b, secs[i]);
             show(&mines_app, &c, name);

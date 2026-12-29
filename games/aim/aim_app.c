@@ -7,8 +7,9 @@
 #include "aim_logic.h"
 #include "apps.h"
 #include "draw.h"
+#include "pause.h"
 
-enum { TITLE, PLAY, WON, SHOWN };
+enum { TITLE, PLAY, WON, SHOWN, PAUSED };
 #define SAVE_MAGIC 'A'
 #define SAVE_VERSION 1
 #define SAVE_BYTES 16 /* magic, version, best streak (2), won (4), shown (4), best level, 3 zeros */
@@ -17,12 +18,15 @@ enum { TITLE, PLAY, WON, SHOWN };
 
 typedef struct {
     int state;
+    int was;           /* PAUSED: the state it stopped */
+    uint32_t paused_at;
     uint64_t seed;
     uint32_t round_no; /* this run's rounds, for the generator */
     uint16_t streak, best;
     uint32_t won, shown;
     uint8_t best_level;
     uint32_t now, flash_at;
+    uint32_t seen;      /* the last tick, moved on with flash_at by a stop: the flash on the screen counts to here */
     int show_n;
     enum aim_key show[AIM_SHOW_MAX];
     aim_round r;
@@ -120,9 +124,25 @@ static int logic_key(int key)
 static bool aim_key(void *ctx, int key, bool down, uint32_t ms)
 {
     aim_ctx *c = ctx;
-    (void)ms;
     if (!down)
         return false;
+    if (c->state == PAUSED) {
+        if (key == APP_KEY_BACK) {
+            end_streak(c);
+            c->state = TITLE;
+        } else { /* any other key plays on, and does only that */
+            c->state = c->was;
+            c->flash_at += ms - c->paused_at;
+            c->seen += ms - c->paused_at;
+        }
+        return true;
+    }
+    if (c->state == PLAY ? key == APP_KEY_SOFT6 : c->state != TITLE && (key == APP_KEY_SOFT5 || key == APP_KEY_BACK)) {
+        c->was = c->state;
+        c->paused_at = ms;
+        c->state = PAUSED;
+        return true;
+    }
     if (c->state == TITLE) {
         if (key != APP_KEY_ENTER)
             return false;
@@ -161,7 +181,7 @@ static bool aim_key(void *ctx, int key, bool down, uint32_t ms)
             c->best = c->streak;
         if (level(c) > c->best_level)
             c->best_level = (uint8_t)level(c);
-        c->flash_at = c->now;
+        c->flash_at = c->seen;
         static const uint16_t hit[] = {523, 80, 659, 80, 784, 160}; /* (hz, ms) */
         app_tune(hit, 3);
     }
@@ -172,6 +192,8 @@ static uint32_t aim_tick(void *ctx, uint32_t ms)
 {
     aim_ctx *c = ctx;
     c->now += ms;
+    if (c->state != PAUSED)
+        c->seen = c->now;
     if (c->state == WON && c->now - c->flash_at < FLASH_MS)
         return 100;
     return IDLE_MS;
@@ -224,6 +246,7 @@ static const char *key_label(enum aim_key k)
 
 static void draw_play(const aim_ctx *c, ls027_frame *f)
 {
+    int state = c->state == PAUSED ? c->was : c->state;
     char t[48];
     char *o;
     /* the score line */
@@ -239,7 +262,7 @@ static void draw_play(const aim_ctx *c, ls027_frame *f)
 
     /* the target, flashing a moment when it is reached */
     put_num(t, c->r.target);
-    bool lit = c->state == WON && c->now - c->flash_at < FLASH_MS && (c->now - c->flash_at) / 100 % 2 == 0;
+    bool lit = state == WON && c->seen - c->flash_at < FLASH_MS && (c->seen - c->flash_at) / 100 % 2 == 0;
     if (lit)
         draw_fill(f, 120, 30, 160, 54, DRAW_DARK);
     centred(f, 120, 160, 36, 6, t, !lit);
@@ -280,9 +303,9 @@ static void draw_play(const aim_ctx *c, ls027_frame *f)
     }
 
     /* the message line */
-    if (c->state == WON) {
+    if (state == WON) {
         centred(f, 0, LS027_W, 176, 3, "ON TARGET", 1);
-    } else if (c->state == SHOWN) {
+    } else if (state == SHOWN) {
         o = t;
         for (int i = 0; i < c->show_n; i++) {
             if (i)
@@ -295,9 +318,9 @@ static void draw_play(const aim_ctx *c, ls027_frame *f)
     }
 
     /* the soft keys' labels */
-    static const char *const play_soft[6] = {"UNDO", "SKIP", "SHOW", "", "", ""};
-    static const char *const done_soft[6] = {"", "", "", "", "", "NEW"};
-    const char *const *soft = c->state == PLAY ? play_soft : done_soft;
+    static const char *const play_soft[6] = {"UNDO", "SKIP", "SHOW", "", "", "PAUSE"};
+    static const char *const done_soft[6] = {"", "", "", "", "PAUSE", "NEW"};
+    const char *const *soft = state == PLAY ? play_soft : done_soft;
     draw_fill(f, 0, 214, LS027_W, 2, DRAW_DARK);
     for (int i = 0; i < 6; i++)
         if (soft[i][0])
@@ -321,6 +344,8 @@ static void aim_draw(void *ctx, ls027_frame *f)
         return;
     }
     draw_play(c, f);
+    if (c->state == PAUSED)
+        pause_box(f);
 }
 
 const app_def aim_app = {"AIM", sizeof(aim_ctx), aim_load, aim_start, aim_key, aim_tick,

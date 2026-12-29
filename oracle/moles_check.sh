@@ -215,7 +215,7 @@ app_plant short19 's/if \(n < SAVE_BYTES \|\|/if (n < 19 ||/' $MID-short "a 19-b
 app_plant old16 's/if \(n < SAVE_BYTES \|\|/if (n < 16 ||/' $MID-old16 "the 16-byte save from before the levels taken"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' $MID-magic "a save with the wrong magic taken"
 app_plant ask50 's/return MOLES_STEP_MS - c->g.acc;/return MOLES_STEP_MS;/' gentle "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' gentle "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' gentle "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\[g->level\]\)\n        c->best\[g->level\] = g->score;\n//' $MID "the best not kept at each bonk"
 for d in 1 2 3 4 5 6 7 8 9; do
     app_plant "no$d" "s/    case APP_KEY_$d: return $d;\\n//" gentle "$d not bonking"
@@ -231,7 +231,7 @@ app_plant wrapleft 's/        if \(c->level == MOLES_GENTLE\)\n            retur
 app_plant bonktune 's/static const uint16_t bonk\[\] = \{220, 30, 1320, 15\};/static const uint16_t bonk[] = {220, 30, 1320, 20};/' gentle "the bonk's second note 20 ms"
 app_plant thunkcut 's/\} else if \(c->sound & 4 && c->now >= c->tune_until\) \{/} else if (c->sound \& 4) {/' gentle "a thunk cutting a tune short"
 app_plant again300 's/#define AGAIN_MS 500/#define AGAIN_MS 300/' full "the end taking ENTER at 0.3 s"
-app_plant enterplay 's/    if \(c->state == PLAY\) \{\n        moles_key/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY) {\n        moles_key/' gentle "ENTER restarting a game in play"
+app_plant enterplay 's/    if \(c->state == PLAY \|\| c->state == PAUSED\) \{\n        bool play_on/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY || c->state == PAUSED) {\n        bool play_on/' gentle "ENTER restarting a game in play"
 app_plant nodigit 's/        if \(h->state == MOLES_UP && c->digits\) \{/        if (h->state == MOLES_UP \&\& c->digits \&\& 0) {/' gentle "the digit not drawn"
 app_plant nomole 's/        mole\(f, cx, cy, rows\);/        (void)rows;/' gentle "the moles not drawn"
 app_plant endmoles 's/c->state == OVER         \? 0 /c->state == -1           ? 0 /' full "moles left out of their holes at the end"

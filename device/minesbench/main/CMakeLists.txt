@@ -8,4 +8,4 @@ endif()
 idf_component_register(
     SRCS minesbench_main.c "${SCRIPTS_C}" "${REPO}/games/mines/mines_app.c" "${REPO}/games/mines/mines_logic.c"
          "${FW}/draw.c" "${FW}/font5x7.c"
-    INCLUDE_DIRS . "${REPO}/games/mines" "${FW}" "${REPO}/build/device-mines")
+    INCLUDE_DIRS . "${REPO}/games/mines" "${REPO}/games/kids" "${FW}" "${REPO}/build/device-mines")

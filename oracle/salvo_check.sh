@@ -27,10 +27,10 @@ ok=1
 red() { echo "RED: $*"; ok=0; }
 
 for f in "$G/salvo_logic.c" "$G/salvo_app.c"; do
-    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
+    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$ROOT/games/kids" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
 done
 build_trace() { cc $1 -I"$2" -o "$3" "$ROOT/tests/salvo_trace.c" "$2/salvo_logic.c" || { red "build in $2"; return 1; }; }
-build_app() { cc $SAN -DAPP_DEF=salvo_app -I"$2" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/salvo_app.c" \
+build_app() { cc $SAN -DAPP_DEF=salvo_app -I"$2" -I"$ROOT/games/kids" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/salvo_app.c" \
     "$2/salvo_logic.c" "$FW/draw.c" "$FW/font5x7.c" || { red "build in $2"; return 1; }; }
 build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_fast" && build_app x "$G" "$B/app" \
     || { echo "RED: build"; exit 1; }
@@ -124,7 +124,7 @@ for s in play refuse midsave midsave-magic midsave-version midsave-short midsave
 done
 if [ -n "${WASI_SDK:-}" ] && [ -n "${WAMRC:-}" ] && [ -n "${WAMR_TREE:-}" ]; then
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -Wall -Wextra -Werror \
-        -Wno-missing-field-initializers -DAPP_DEF=salvo_app -I"$G" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
+        -Wno-missing-field-initializers -DAPP_DEF=salvo_app -I"$G" -I"$ROOT/games/kids" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
         -o "$B/salvo.wasm" "$ROOT/sdk/wasm/guest.c" "$G/salvo_app.c" "$G/salvo_logic.c" "$FW/draw.c" "$FW/font5x7.c" \
         && "$WAMRC" --target=x86_64 -o "$B/salvo-x86.aot" "$B/salvo.wasm" > "$B/wamrc.log" 2>&1 || red "4 wasm: build"
     python3 - "$B/salvo-x86.aot" "$B/salvo_wasm_app.c" <<'PY'
@@ -217,7 +217,7 @@ app_plant tail11 's/for \(int i = 10; i < SAVE_BYTES; i\+\+\)/for (int i = 11; i
 app_plant short11 's/if \(n < SAVE_BYTES \|\|/if (n < 11 ||/' midsave-short "a 15-byte save taken"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' midsave-magic "a save with the wrong magic taken"
 app_plant ask50 's/return SALVO_STEP_MS - c->g.acc;/return SALVO_STEP_MS;/' play "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' play "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' play "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\)\n        c->best = g->score;\n//' midsave "the best not kept at each kill"
 app_plant softkey 's/    case APP_KEY_SOFT6: return SALVO_KS6;\n//' play "SOFT6 not steering"
 # Michael's layout (2026-10-23): each new fire key, and + left out
@@ -231,6 +231,6 @@ app_plant tunecut 's/\} else if \(c->now >= c->tune_until\) \{/} else if (c->tun
 app_plant again500 's/#define AGAIN_MS 1500/#define AGAIN_MS 500/' play "GAME OVER taking ENTER at 0.5 s, as before"
 app_plant enternow 's/new_game\(c, ms\);\n        return true;\n    \}\n    return false;/new_game(c, c->state == TITLE ? ms : c->now);\n        return true;\n    }\n    return false;/' play "a game from GAME OVER counting time before its ENTER"
 app_plant blink20 's/else if \(g->ship_t > 0 && g->ship_t % 4 < 2\)/else if (g->ship_t > 20 \&\& g->ship_t % 4 < 2)/' play "the ship's burst shown only for 20 steps"
-app_plant enterplay 's/    if \(c->state == PLAY\) \{\n        salvo_key/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY) {\n        salvo_key/' play "ENTER restarting a game in play"
+app_plant enterplay 's/    if \(c->state == PLAY \|\| c->state == PAUSED\) \{\n        bool play_on/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY || c->state == PAUSED) {\n        bool play_on/' play "ENTER restarting a game in play"
 
 [ "$ok" = 1 ] && echo "salvocheck: GREEN" || { echo "salvocheck: RED"; exit 1; }

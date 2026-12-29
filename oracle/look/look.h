@@ -59,3 +59,14 @@ static void show(const app_def *app, void *ctx, const char *name)
     printf("SHOW %s\n", name);
     app->draw(ctx, &f);
 }
+
+/* a game begun by ENTER and stopped by its key (docs/pause.md), at its first pictures */
+static void stopped(const app_def *app, void *ctx, int key)
+{
+    app->key(ctx, 18, true, 0);
+    app->key(ctx, 18, false, 0);
+    for (int i = 0; i < 20; i++)
+        app->tick(ctx, 50);
+    app->key(ctx, key, true, 1000);
+    show(app, ctx, "stopped");
+}

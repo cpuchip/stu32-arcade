@@ -49,7 +49,7 @@ void catch_key(catch_game *g, int key, bool down)
         g->latch_r = true;
 }
 
-/* middle's and full's pace, once for each 10 catches: faster, sooner and more at once, each to its limit */
+/* middle's and full's pace, once for each 10 things caught: faster, sooner and more at once, each to its limit */
 static void pace(catch_game *g)
 {
     int l = g->level, fall = g->fall + level[l].fall_step, gap = g->gap - level[l].gap_step;
@@ -59,75 +59,130 @@ static void pace(catch_game *g)
     g->max = (uint8_t)(max > level[l].max_limit ? level[l].max_limit : max);
 }
 
-/* a new star's x: anywhere for a game's first, else within reach of the last (docs/catch.md, the reach) */
-static int16_t star_x(catch_game *g)
+/* what comes next: of 100, so many moons, comets, asteroids and hearts, the rest stars; the first five are stars */
+static const uint8_t share[CATCH_LEVELS][4] = {{14, 7, 12, 0}, {14, 7, 14, 5}, {14, 8, 22, 4}};
+
+static int kind_of(catch_game *g)
 {
-    if (g->last < 0)
-        return (int16_t)catch_draw(g, 390);
-    int r = 3 * level[g->level].move * g->gap / 4;
-    int lo = g->last - r < 0 ? 0 : g->last - r, hi = g->last + r > 389 ? 389 : g->last + r;
+    static const uint8_t kinds[4] = {CATCH_A_MOON, CATCH_A_COMET, CATCH_A_ROCK, CATCH_A_HEART};
+    if (g->came < 5)
+        return CATCH_A_STAR;
+    uint32_t d = catch_draw(g, 100);
+    for (int i = 0; i < 4; i++) {
+        if (d < share[g->level][i])
+            return kinds[i] == CATCH_A_HEART && g->lives >= CATCH_LIVES_MAX ? CATCH_A_STAR : kinds[i];
+        d -= share[g->level][i];
+    }
+    return CATCH_A_STAR;
+}
+
+/* an x drawn within r of `from` */
+static int16_t near_x(catch_game *g, int from, int r)
+{
+    int lo = from - r < 0 ? 0 : from - r, hi = from + r > 389 ? 389 : from + r;
     return (int16_t)(lo + (int)catch_draw(g, (uint32_t)(hi - lo + 1)));
+}
+
+/* the next thing: an asteroid near the last star, a comet where the basket can still be in time, and the rest within
+ * reach of the one before (docs/catch.md, the reach) */
+static void come(catch_game *g)
+{
+    int k = kind_of(g), move = level[g->level].move;
+    int16_t x;
+    if (k == CATCH_A_ROCK)
+        x = near_x(g, g->last, 90);
+    else if (k == CATCH_A_COMET)
+        x = near_x(g, g->bx + 18, 1212 * move / g->fall);
+    else
+        g->last = x = g->last < 0 ? (int16_t)catch_draw(g, 390) : near_x(g, g->last, 3 * move * g->gap / 4);
+    g->thing[g->n++] = (catch_thing){x, (int16_t)(-CATCH_STAR * CATCH_SUB), (uint8_t)k};
+    if (g->came < 5)
+        g->came++;
+}
+
+static void note(catch_game *g, int what, const catch_thing *t)
+{
+    g->ev[g->nev++] = (catch_event){(uint8_t)what, t->kind, t->x};
+}
+
+/* a life gone; true when it was the last, and the game is over */
+static bool lose_life(catch_game *g)
+{
+    g->ev_lost++;
+    if (--g->lives > 0)
+        return false;
+    g->over = true;
+    g->n = 0;
+    return true;
 }
 
 void catch_step(catch_game *g)
 {
+    static const uint8_t points[] = {[CATCH_A_STAR] = 1, [CATCH_A_MOON] = 3, [CATCH_A_COMET] = 10, [CATCH_A_HEART] = 0};
     g->step++;
-    g->ev_catches = g->ev_misses = g->ev_lost = g->ev_ten = 0;
+    g->nev = g->ev_lost = g->ev_ten = 0;
 
-    /* the basket */
+    /* the basket: it stands still while it is dazed */
     bool left = g->held[CATCH_K4] || g->held[CATCH_KS1] || g->latch_l;
     bool right = g->held[CATCH_K6] || g->held[CATCH_KS6] || g->latch_r;
     g->latch_l = g->latch_r = false;
+    bool dazed = g->dazed > 0;
+    if (dazed)
+        g->dazed--;
     int v = level[g->level].move, bx = g->bx;
-    if (left != right) {
+    if (left != right && !dazed) {
         bx += left ? -v : v;
         bx = bx < 0 ? 0 : bx > CATCH_BX_MAX ? CATCH_BX_MAX : bx;
     }
     g->bump = bx != g->bx && (bx == 0 || bx == CATCH_BX_MAX);
     g->bx = (int16_t)bx;
 
-    /* the stars, oldest first */
-    uint32_t before = g->score;
+    /* what falls, oldest first */
+    uint32_t before = g->caught;
     int k = 0;
     for (int i = 0; i < g->n; i++) {
-        catch_star s = g->star[i];
+        catch_thing s = g->thing[i];
         int was = s.y + CATCH_STAR * CATCH_SUB;
-        s.y = (int16_t)(s.y + g->fall);
+        s.y = (int16_t)(s.y + (s.kind == CATCH_A_COMET ? 2 * g->fall : g->fall));
         int now = s.y + CATCH_STAR * CATCH_SUB;
         if (was < CATCH_BASKET_Y * CATCH_SUB && now >= CATCH_BASKET_Y * CATCH_SUB && s.x < g->bx + 44
             && s.x + CATCH_STAR > g->bx + 4) {
-            g->score++;
-            g->ev_catches++;
-            g->ev_catch_x = s.x;
-            continue;
-        }
-        if (s.y >= CATCH_H * CATCH_SUB) {
-            g->ev_misses++;
-            g->ev_miss_x = s.x;
-            if (g->level != CATCH_GENTLE && g->lives > 0) {
-                g->ev_lost++;
-                if (--g->lives == 0) {
-                    g->over = true;
-                    g->n = 0;
+            if (s.kind == CATCH_A_ROCK) {
+                bool safe = dazed || g->dazed;
+                note(g, safe ? CATCH_GLANCED : CATCH_STRUCK, &s);
+                if (safe)
+                    continue;
+                g->dazed = CATCH_DAZED;
+                if (g->level == CATCH_FULL && lose_life(g))
                     return;
-                }
+                continue;
             }
+            g->score += points[s.kind];
+            g->caught++;
+            if (s.kind == CATCH_A_HEART && g->level != CATCH_GENTLE && g->lives < CATCH_LIVES_MAX)
+                g->lives++;
+            note(g, CATCH_CAUGHT, &s);
             continue;
         }
-        g->star[k++] = s;
+        if (now >= CATCH_H * CATCH_SUB) {
+            note(g, CATCH_LANDED, &s);
+            if (s.kind == CATCH_A_STAR && g->level != CATCH_GENTLE && !dazed && !g->dazed && g->lives > 0 && lose_life(g))
+                return;
+            continue;
+        }
+        g->thing[k++] = s;
     }
     g->n = (uint8_t)k;
 
-    /* the next star */
+    /* the next one */
     if (g->count > 0)
         g->count--;
     if (g->count == 0 && g->n < g->max) {
-        g->last = star_x(g);
-        g->star[g->n++] = (catch_star){g->last, (int16_t)(-CATCH_STAR * CATCH_SUB)};
+        come(g);
         g->count = g->gap;
     }
 
-    for (uint32_t t = before / 10; t < g->score / 10; t++) {
+    for (uint32_t t = before / 10; t < g->caught / 10; t++) {
         g->ev_ten = 1;
         if (g->level != CATCH_GENTLE)
             pace(g);

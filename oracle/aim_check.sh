@@ -23,11 +23,11 @@ ok=1
 red() { echo "RED: $*"; ok=0; }
 
 for f in "$G/aim_logic.c" "$G/aim_app.c"; do
-    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
+    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$ROOT/games/kids" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
 done
 # trace: the logic's driver; trace_fast: the same at -O2, for the long checks
 build_trace() { cc $1 -I"$2" -I"$FW" -o "$3" "$ROOT/tests/aim_trace.c" "$2/aim_logic.c"; }
-build_app() { cc $SAN -DAPP_DEF=aim_app -I"$2" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/aim_app.c" \
+build_app() { cc $SAN -DAPP_DEF=aim_app -I"$2" -I"$ROOT/games/kids" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/aim_app.c" \
     "$2/aim_logic.c" "$FW/draw.c" "$FW/font5x7.c"; }
 build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_fast" && build_app x "$G" "$B/app" \
     || { echo "RED: build"; exit 1; }
@@ -92,7 +92,7 @@ expect win12 12 0 41010c000c0000000000000002000000
 expect refuse 0 6 41010000000000000100000000000000
 if [ -n "${WASI_SDK:-}" ] && [ -n "${WAMRC:-}" ] && [ -n "${WAMR_TREE:-}" ]; then
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -Wall -Wextra -Werror \
-        -Wno-missing-field-initializers -DAPP_DEF=aim_app -I"$G" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
+        -Wno-missing-field-initializers -DAPP_DEF=aim_app -I"$G" -I"$ROOT/games/kids" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
         -o "$B/aim.wasm" "$ROOT/sdk/wasm/guest.c" "$G/aim_app.c" "$G/aim_logic.c" "$FW/draw.c" "$FW/font5x7.c" \
         && "$WAMRC" --target=x86_64 -o "$B/aim-x86.aot" "$B/aim.wasm" > "$B/wamrc.log" 2>&1 || red "4 wasm: build"
     python3 - "$B/aim-x86.aot" "$B/aim_wasm_app.c" <<'PY'

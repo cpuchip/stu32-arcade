@@ -1,5 +1,6 @@
 # smoke: a gentle and a full game end to end (docs/catch.md, oracle/catch/TRACE.md). Moves held and tapped, both
-# directions at once, both walls, the clock's catch-up and cap, catches, misses, full's pace and its end.
+# directions at once, both walls, the clock's catch-up and cap, every kind at the mouth and on the ground, a dazed
+# second in each level, hearts, full's pace and its end by a star and by an asteroid.
 
 # ---- gentle: the clock and the keys ----
 game g 41 0
@@ -43,259 +44,509 @@ down 6
 up 6
 steps 2
 up S1
-# let the field run: stars fall from y -176 (1/16 px) at 32 a step and miss at y >= 3648, at no cost
+# let the field run: stars fall from y -176 (1/16 px) at 32 a step and are on the ground at y >= 3472, at no cost
 steps 150
 
 # ---- gentle: catches by hand at the mouth (bx 176: mouth 180-219) ----
 game g 41 0
 set count 1000
 # bottom 201 px -> 203 px: crosses, x 200 inside: caught
-star 200 3040
+thing s 200 3040
 # bottom lands exactly on 202 (y 3024 -> 3056): caught
-star 190 3024
+thing s 190 3024
 # x 219 (= bx + 43): its left px on the mouth's last px: caught
-star 219 3040
+thing s 219 3040
 steps 1
-# x 220 (= bx + 44): misses by one, falls on, a miss at y >= 3648
-star 220 3040
+# x 220 (= bx + 44): misses by one, falls on, on the ground at y >= 3472
+thing s 220 3040
 # x 170 (= bx - 6): its right px 180 on the mouth's first: caught
-star 170 3040
+thing s 170 3040
 # x 169 (= bx - 7): right px 179, misses by one
-star 169 3040
+thing s 169 3040
 steps 20
 
-# ---- gentle: a long stretch played by an autopilot on SOFT1/SOFT6 ----
+# ---- gentle: the other kinds at the mouth (bx 176) and on the ground ----
 game g 41 0
+set count 1000
+# a moon and a heart cross like a star; a comet falls 64 a step, so it crosses exactly at 202 from 2992
+thing m 200 3024
+thing h 200 3024
+thing c 200 2992
+thing c 210 2991
 steps 1
-down S6
-steps 28
-up S6
-steps 73
+# the second comet was one short of the rim: now it is caught too
+steps 1
+# each kind past the mouth's end (220) and onto the ground: the comet in 7 steps, the others in 14
+thing m 220 3024
+thing h 220 3024
+thing c 220 3024
+thing r 220 3024
+steps 16
+# an asteroid in the basket: dazed for 20 steps, 6 held all the while, and it moves again on the 21st; what falls in
+# it is still caught, and a second asteroid only goes
+thing r 200 3024
+thing s 200 2900
+thing r 200 2800
+down 6
+steps 22
+up 6
+# a tap on a dazed step is lost with that step
+set dazed 2
+down 4
+up 4
+steps 4
+
+# ---- gentle: a long stretch played by an autopilot on SOFT1/SOFT6 (it walks into asteroids) ----
+game g 43 0
+steps 1
 down S1
 steps 23
 up S1
-steps 7
+steps 78
 down S6
-steps 3
+steps 1
 up S6
-steps 27
-down S1
-steps 28
-up S1
+steps 29
+down S6
 steps 13
-down S6
-steps 37
 up S6
-steps 23
+steps 17
+down S6
+steps 20
+up S6
+steps 21
+down S1
+steps 20
+up S1
+steps 10
 down S6
 steps 2
 up S6
-steps 39
+steps 28
+down S1
+steps 4
+up S1
+steps 37
+down S1
+steps 13
+up S1
+steps 17
 down S6
-steps 6
+steps 22
 up S6
-steps 43
+steps 8
+down S1
+steps 15
+up S1
+steps 26
+down S6
+steps 20
+up S6
+steps 10
+down S6
+steps 19
+up S6
+steps 11
+down S1
+steps 12
+up S1
+steps 29
+down S1
+steps 21
+up S1
+steps 9
+down S6
+steps 7
+up S6
+steps 23
+down S1
+steps 36
+up S1
+steps 5
+down S6
+steps 14
+up S6
+steps 16
 down S1
 steps 3
 up S1
 steps 27
+down S1
+steps 21
+up S1
+down S6
+steps 41
+up S6
+steps 19
+down S1
+steps 20
+up S1
+down S6
+steps 16
+up S6
+steps 44
+down S6
+steps 12
+up S6
+steps 18
 down S1
 steps 8
 up S1
 steps 22
-down S1
+down S6
+steps 8
+up S6
 steps 33
-up S1
+down S6
+steps 22
+up S6
 steps 8
 down S1
-steps 6
+steps 2
 up S1
-steps 54
-down S6
-steps 36
-up S6
-steps 5
+steps 28
 down S1
 steps 11
 up S1
-steps 34
 
 # ---- full: the pace by hand ----
 game f 7 1
 set count 1000
-set score 9
-star 200 3040
+set caught 9
+thing s 200 3040
 steps 1
-# score 10: fall 40, gap 27, max 4. Now two catches in one step from 18: 18 -> 20 crosses one ten
-set score 18
-star 190 3040
-star 200 3040
+# caught 10: fall 40, gap 27, max 4. Now two catches in one step from 18: 18 -> 20 crosses one ten
+set caught 18
+thing s 190 3040
+thing s 200 3040
 steps 1
 # from 79 to 80 with fall 88: to the limits (fall 96, gap 9, max 6) and they hold there
 set fall 88
 set gap 12
 set max 5
-set score 79
-star 200 3000
+set caught 79
+thing s 200 3000
 steps 1
-set score 89
-star 200 2980
+set caught 89
+thing s 200 2980
+steps 1
+# a comet's 10 points past a ten bring no pace, 6 things caught do not
+set caught 95
+set score 95
+thing c 200 2900
 steps 1
 # full's gap counter and limit: count 0 with 6 already falling waits at 0
-clear stars
+clear things
 set count 0
-star 10 0
-star 30 0
-star 50 0
-star 70 0
-star 90 0
-star 110 0
+thing s 10 0
+thing s 30 0
+thing s 50 0
+thing s 70 0
+thing s 90 0
+thing s 110 0
 steps 2
 
-# ---- full: two misses on one step with one life left: the first ends the game, nothing more prints ----
+# ---- full: two stars on the ground on one step with one life left: the first ends the game, nothing more prints ----
 game f 7 1
 set count 1000
 set lives 1
-star 10 3640
-star 300 3640
+thing s 10 3440
+thing s 300 3440
 steps 3
 tick 100
 
-# ---- full: an autopilot game on 4/6, catching, missing, pacing up, to its end ----
-game f 2026 2
-steps 102
+# ---- full: an asteroid breaks the basket: a life, 20 dazed steps, a star on the ground free inside them (the 20th)
+# and dear after; a heart gives a life back; the last life by an asteroid, what is later in the step not tested ----
+game f 7 1
+set count 1000
+thing r 200 3024
+thing s 10 2800
+thing s 10 2768
+steps 22
+thing h 200 3024
+steps 1
+# moon, comet, heart and asteroid on the ground cost nothing
+thing m 10 3440
+thing c 10 3408
+thing h 10 3440
+thing r 10 3440
+steps 1
+set lives 1
+thing r 200 3024
+thing s 200 3024
+steps 3
+
+# ---- middle: an asteroid takes no life, the last one neither; hearts at four lives and at five ----
+game m 7 1
+set count 1000
+set lives 1
+thing r 200 3024
+thing s 10 2800
+steps 21
+set lives 4
+thing h 200 3024
+thing h 210 3024
+steps 1
+thing s 10 3440
+steps 1
+
+# ---- full: an autopilot game on 4/6, every kind caught, missing, pacing up, to its end ----
+game f 207 2
+steps 1
+down 6
+steps 16
+up 6
+steps 85
+down 4
+steps 14
+up 4
+steps 16
+down 6
+steps 2
+up 6
+steps 28
+down 4
+steps 9
+up 4
+steps 32
+down 4
+steps 7
+up 4
+steps 23
+down 4
+steps 10
+up 4
+steps 20
+down 6
+steps 20
+up 6
+steps 21
+down 6
+steps 15
+up 6
+steps 15
+down 6
+steps 9
+up 6
+steps 21
+down 4
+steps 9
+up 4
+steps 32
+down 6
+steps 30
+up 6
+down 4
+steps 21
+up 4
+steps 3
+down 6
+steps 21
+up 6
+steps 12
+down 4
+steps 15
+up 4
+steps 9
+down 4
+steps 14
+up 4
+steps 16
 down 6
 steps 17
 up 6
-steps 13
+steps 10
+down 6
+steps 11
+up 6
 down 4
-steps 5
+steps 1
 up 4
-steps 25
 down 6
 steps 1
 up 6
-steps 40
-down 4
-steps 20
-up 4
-steps 10
-down 6
-steps 23
-up 6
-steps 7
-down 4
-steps 26
-up 4
-steps 15
-down 4
-steps 9
-up 4
-steps 21
-down 6
-steps 19
-up 6
-steps 11
-down 6
-steps 19
-up 6
-steps 22
-down 6
-steps 2
-up 6
-steps 22
-down 4
-steps 2
-up 4
-steps 22
-down 4
-steps 2
-up 4
-steps 31
-down 4
-steps 6
-up 4
-steps 24
-down 4
-steps 25
-up 4
-steps 2
-down 6
-steps 17
-up 6
-steps 37
-down 4
-steps 25
-up 4
-steps 2
-down 6
-steps 2
-up 6
-steps 25
-down 4
-steps 2
-up 4
-steps 25
-down 6
-steps 27
-up 6
-steps 18
-down 4
-steps 23
-up 4
-down 6
-steps 27
-up 6
-down 4
-steps 2
-up 4
-steps 22
 down 4
 steps 5
 up 4
+steps 9
+down 6
+steps 54
+up 6
+down 4
+steps 14
+up 4
+steps 13
+down 6
+steps 4
+up 6
+steps 10
+down 4
+steps 11
+up 4
+down 6
+steps 5
+up 6
+steps 40
+down 4
+steps 12
+up 4
+steps 13
+down 6
+steps 7
+up 6
+steps 17
+down 4
+steps 4
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 1
+up 4
+down 6
+steps 1
+up 6
+down 4
+steps 18
+up 4
+steps 31
+down 6
+steps 10
+up 6
+steps 4
+down 4
+steps 1
+up 4
+steps 9
+down 6
+steps 16
+up 6
+steps 32
+down 6
+steps 7
+up 6
+steps 13
+down 6
+steps 7
+up 6
+steps 35
+down 6
+steps 2
+up 6
 steps 19
 down 4
-steps 10
-up 4
-steps 14
-down 4
-steps 13
-up 4
-steps 11
-down 6
 steps 8
-up 6
-steps 16
-down 6
-steps 24
-up 6
-down 4
-steps 2
 up 4
-steps 22
-down 6
 steps 13
-up 6
-steps 7
 down 4
-steps 9
+steps 13
 up 4
+down 6
+steps 50
+up 6
+steps 13
+down 4
+steps 17
+up 4
+steps 33
+down 4
+steps 15
+up 4
+steps 6
+down 4
+steps 12
+up 4
+steps 9
+down 6
+steps 9
+up 6
 steps 12
 down 4
-steps 8
+steps 14
 up 4
-steps 13
+steps 7
+down 6
+steps 8
+up 6
+steps 11
+down 4
+steps 18
+up 4
+down 6
+steps 11
+up 6
+steps 8
+down 6
+steps 7
+up 6
+steps 11
 down 4
 steps 7
 up 4
-steps 14
+steps 11
 down 4
-steps 20
+steps 3
 up 4
-steps 22
+steps 15
+down 4
+steps 4
+up 4
+steps 14
 down 6
-steps 32
+steps 36
 up 6
+down 4
+steps 6
+up 4
 tick 100
 
 # ---- full: never moves, to the end ----

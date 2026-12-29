@@ -3,7 +3,7 @@
  * Babal under APPS (unit 037, apps.h v1): the rules of games/babal/core/ played from the STU-32's keys,
  * drawn by render.c, a beep on bounces. Keys (proposed, with Michael through basecamp, d15; more at his ask,
  * abacus #8558; Michael's layout of 2026-10-23): 4 or SOFT1 and 6 or SOFT6 steer, 7, 8, 9, x, GOLD, SOFT2, SOFT5
- * and ENTER jump, C ends (the framework's). */
+ * and ENTER jump, the arrow stops the game (docs/pause.md), C ends (the framework's). */
 #ifndef BABAL_APP_H
 #define BABAL_APP_H
 
@@ -42,7 +42,7 @@ _Static_assert(APP_KEY_SOFT5 - APP_KEY_SOFT1 == BB_EXPERT - BB_NOOB, "a soft key
 #define BABAL_TICK_MS 50   /* asked for between ticks while playing */
 #define BABAL_SCORES 5     /* babalgame's NB_SCORES (Scores.gd) */
 
-enum { BABAL_TITLE, BABAL_PLAY, BABAL_DONE };
+enum { BABAL_TITLE, BABAL_PLAY, BABAL_DONE, BABAL_PAUSED };
 
 typedef struct {
     bb_packed_row rows[BABAL_ROWS];
@@ -56,6 +56,7 @@ typedef struct {
     int state;
     bb_skill skill;
     uint32_t now_ms;        /* the app's clock: the sum of the ticks' ms */
+    uint32_t since, played; /* when the game went on after a stop; what the stop left of a tick (pause_played) */
     uint32_t done_ms;       /* when the run finished */
     uint32_t games;         /* games started, kept in the save (it seeds the next) */
     struct {

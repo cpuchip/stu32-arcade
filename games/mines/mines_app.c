@@ -7,8 +7,9 @@
 #include "apps.h"
 #include "draw.h"
 #include "mines_logic.h"
+#include "pause.h"
 
-enum { TITLE, SETTINGS, DEALING, PLAY, OVER };
+enum { TITLE, SETTINGS, DEALING, PLAY, OVER, PAUSED };
 #define SAVE_MAGIC 'M'
 #define SAVE_VERSION 2
 #define SAVE_BYTES 80    /* magic, version, settings, six records of best ms, wins, games (u32 each), 5 zeros */
@@ -27,11 +28,13 @@ typedef struct {
 
 typedef struct {
     int state;
+    uint32_t paused_at;         /* PAUSED: when the arrow stopped the game */
     uint64_t seed;
     int board;                  /* the settings, kept */
     bool classic, quiet;
     record rec[RECORDS];        /* kept */
     uint32_t now, t0, t_end;    /* t0: the deal's tick; t_end: the end */
+    uint32_t seen;              /* the last tick, moved on with t0 by a stop: the clock on the screen counts to here */
     int cx, cy;
     int held;                   /* the held cursor key, or 0 */
     uint32_t repeat_at;
@@ -220,6 +223,20 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
             c->held = 0;
         return false;
     }
+    if (key == APP_KEY_BACK) {
+        if (c->state == TITLE || c->state == DEALING || (c->state == OVER && ms - c->t_end < AGAIN_MS))
+            return false;
+        c->paused_at = ms;
+        c->state = c->state == PLAY ? PAUSED : TITLE;
+        return true;
+    }
+    if (c->state == PAUSED) { /* any other key plays on, and does only that; the clock and a held key's repeat stood still */
+        c->state = PLAY;
+        c->t0 += ms - c->paused_at;
+        c->seen += ms - c->paused_at;
+        c->repeat_at += ms - c->paused_at;
+        return true;
+    }
     switch (c->state) {
     case PLAY:
         if (cursor) {
@@ -268,6 +285,8 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
 {
     mines_ctx *c = ctx;
     c->now += ms;
+    if (c->state != PAUSED)
+        c->seen = c->now;
     if (c->state == DEALING) {
         int f = c->g.deal_f;
         if (!mines_deal_step(&c->g, DEAL_STEP))
@@ -330,7 +349,7 @@ static uint32_t seconds(const mines_ctx *c)
 {
     if (!c->g.dealt || c->state == DEALING)
         return 0;
-    return ((c->state == PLAY ? c->now : c->t_end) - c->t0) / 1000;
+    return ((c->state == PLAY ? c->seen : c->t_end) - c->t0) / 1000;
 }
 
 static int32_t shown(uint32_t s) /* five digits is over a day, and still leaves the top line's three parts apart */
@@ -442,7 +461,7 @@ static void draw_settings(ls027_frame *f, const mines_ctx *c)
     draw_text(f, 230, 92, 1, LOOK[c->board].size, 1);
     box(f, 230, 116, c->classic);
     box(f, 230, 162, !c->quiet);
-    centred(f, 222, 1, "8 2 ROW   4 6 5 CHANGE   ENTER BACK");
+    pause_centred(f, 222, 1, "8 2 ROW   4 6 5 CHANGE   " PAUSE_ARROW " BACK");
 }
 
 static void app_draw_cb(void *ctx, ls027_frame *f)
@@ -457,6 +476,7 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         centred(f, 126, 1, t);
         centred(f, 140, 1, c->classic ? "CLASSIC RULES: A BOARD MAY NEED A GUESS" : "EVERY BOARD NEEDS NO GUESS");
         centred(f, 164, 2, "ENTER PLAYS  0 SETTINGS  C ENDS");
+        pause_centred(f, 183, 1, PAUSE_ARROW " IN A GAME PAUSES IT");
         const record *r = &c->rec[c->board * 2 + c->classic];
         if (r->best) {
             label(t, "BEST ", shown(r->best / 1000));
@@ -468,9 +488,13 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         draw_settings(f, c);
         return;
     }
+    if (c->state == PAUSED) { /* the field is not shown while its clock stands still */
+        pause_box(f);
+        return;
+    }
     draw_play(f, c); /* the end is told on the top line, so the whole field shows */
     if (c->state == OVER && (int32_t)(c->now - c->t_end) >= AGAIN_MS)
-        centred(f, LOOK[c->board].fy + c->g.h * LOOK[c->board].cell + 2, 1, "ENTER PLAYS   0 SETTINGS");
+        pause_centred(f, LOOK[c->board].fy + c->g.h * LOOK[c->board].cell + 2, 1, "ENTER PLAYS   0 SETTINGS   " PAUSE_ARROW " TITLE");
 }
 
 const app_def mines_app = {"MINES", sizeof(mines_ctx), app_load_cb, app_start_cb, app_key_cb, app_tick_cb,

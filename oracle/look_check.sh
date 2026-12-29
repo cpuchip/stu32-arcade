@@ -4,6 +4,7 @@
 # oracle/app_check.sh's). Each game's own app file is built into a small harness (oracle/look/*.c) that sets a state and
 # draws it; oracle/look/look.py judges what was drawn against what the docs say, written there by hand:
 #   A every title says how to leave: C ENDS, in the size of ENTER PLAYS (a C key and ENDS in 3720, MOLES and CATCH);
+#     since 2026-12-29 the arrow too, the box of a stopped game in every one, and LAND's, 3720's and CATCH's night key;
 #   B MOLES' title shows the keys 1 to 9 as they lie on the calculator;
 #   C LAND says why it crashed: the ship set down by the app's own step at V 24 and H 14 (lands), V 25 and H 15 (crashes),
 #     with negative speeds, each reason, and several at once in their order;
@@ -30,7 +31,8 @@ look() { # look GAME GAMES_DIR OUT: build the game from GAMES_DIR and judge it; 
     local d=$2/$(dir_of "$1") src args=() defs=()
     case $1 in
     land | mines) src=$K/$1.c ;;
-    aim | snake | salvo) src=$K/title.c ;;
+    aim) src=$K/title.c defs=(-DSTOP=5) ;;
+    snake | salvo) src=$K/title.c defs=(-DSTOP=22) ;;
     *) src=$K/kids.c args=($SCORES) defs=("-DLEVELS=3" "-DLEVEL(l)=(c.level=(uint8_t)(l))") ;;
     esac
     [ "$1" = rocks ] && defs=("-DLEVELS=2" "-DLEVEL(l)=(c.full=(l)!=0)")
@@ -46,25 +48,45 @@ for g in $GAMES; do
     else red "$g"; head -5 "$B/$g.cc"; cat "$B/$g.err" "$B/$g.out" 2> /dev/null | head -14; fi
 done
 
-plant() { # plant LETTER GAME FILE PERL WHAT
-    local p=$B/plant
-    rm -rf "${p:?}" && mkdir -p "$p" && cp -r "$ROOT/games/$(dir_of "$2")" "$ROOT/games/kids" "$p/"
+np=0
+plant() { # plant LETTER GAME FILE PERL WHAT: in the background, twelve at a time; what it says goes to its own file
+    np=$((np + 1))
+    plant_ "$(printf %03d $np)" "$@" > "$B/plant-out-$(printf %03d $np)" 2>&1 &
+    [ $((np % 12)) = 0 ] && wait
+}
+plant_() {
+    local n=$1 p=$B/plant-$1
+    shift
+    mkdir -p "$p" && cp -r "$ROOT/games/$(dir_of "$2")" "$ROOT/games/kids" "$p/"
     perl -0pi -e "$4" "$p/$3"
     cmp -s "$p/$3" "$ROOT/games/$3" && { red "plant $1 $5: the substitution matched nothing"; return; }
-    look "$2" "$p" "$B/p"
+    look "$2" "$p" "$B/p$n"
     case $? in
-    1) echo "  plant $1 $2: $5: red ($(head -1 "$B/p.out"))" ;;
+    1) echo "  plant $1 $2: $5: red ($(head -1 "$B/p$n.out"))" ;;
     0) red "plant $1 $2: $5 passes" ;;
-    *) red "plant $1 $2: $5 did not build or run"; head -3 "$B/p.cc" "$B/p.err" ;;
+    *) red "plant $1 $2: $5 did not build or run"; head -3 "$B/p$n.cc" "$B/p$n.err" ;;
     esac
+    rm -f "${B:?}/p$n.txt"
 }
-for g in aim snake land; do plant A $g $g/${g}_app.c 's/ENTER PLAYS   C ENDS/ENTER PLAYS/' "the old title, no way out on it"; done
+plant A aim aim/aim_app.c 's/ENTER PLAYS   C ENDS/ENTER PLAYS/' "the old title, no way out on it"
+for g in snake land salvo; do
+    plant A $g $g/${g}_app.c 's/ PAUSES  C ENDS/ PAUSES/' "no C ENDS on the title"
+    plant A $g $g/${g}_app.c 's/" PAUSE_ARROW " PAUSES  C ENDS/ C ENDS/' "no arrow on the title"
+done
+plant A mines mines/mines_app.c 's/        pause_centred\(f, 183, 1, PAUSE_ARROW " IN A GAME PAUSES IT"\);\n//' "no arrow on the title"
 plant A mines mines/mines_app.c 's/ENTER PLAYS  0 SETTINGS  C ENDS/ENTER PLAYS   0 SETTINGS/' "the old title, no way out on it"
-plant A salvo salvo/salvo_app.c 's/ENTER PLAYS   C ENDS/ENTER PLAYS/' "no way out on the title"
 for g in moles catch rocks; do
     plant A $g $(dir_of $g)/${g}_app.c 's/    kids_c_ends\(f, 36, 206\);\n//' "the old title, no way out on it"
+    plant A $g $(dir_of $g)/${g}_app.c 's/    pause_key\(f, 90, 206\);\n//' "no arrow on the title"
 done
 plant A mines mines/mines_app.c 's/ENTER PLAYS  0 SETTINGS  C ENDS/ENTER PLAYS   0 SETTINGS   C ENDS/' "a title line wider than the screen"
+
+for g in aim snake salvo land mines moles catch rocks; do
+    plant A $g kids/pause.h 's/ANY OTHER KEY PLAYS ON/ANY KEY PLAYS ON/' "other words in the box of a stopped game"
+done
+for g in land catch rocks; do
+    plant A $g $(dir_of $g)/${g}_app.c 's/    night_key\(f, \d+, 10, c->night\);\n//' "no night key on the title"
+done
 
 M=moles/moles_app.c
 plant B moles $M 's/    for \(int i = 0; i < 9; i\+\+\)  .*?\n.*?\n//; s/    draw_text\(f, 350, 194, 1, "HIT", 1\);\n//' "the old title, no keys on it"
@@ -105,4 +127,7 @@ plant E mines mines/mines_app.c 's/s < 99999 \? s : 99999/s < 999 ? s : 999/' "t
 plant E mines mines/mines_app.c 's/s < 99999 \? s : 99999/s < 9999 ? s : 9999/' "the clock stopped at 9999"
 plant E mines mines/mines_app.c 's/\(int32_t\)\(s < 99999 \? s : 99999\)/(int32_t)s/' "no stop at 99999"
 
+wait
+cat "$B"/plant-out-*
+grep -q '^RED' "$B"/plant-out-* && ok=0
 [ "$ok" = 1 ] && echo "lookcheck: GREEN" || { echo "lookcheck: RED"; exit 1; }

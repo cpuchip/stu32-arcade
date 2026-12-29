@@ -33,9 +33,13 @@ LAND = {
     'fuel-200': ('H0 V44', 'TOO FAST DOWN', 'V44, LANDS UNDER 25   NO FUEL LEFT'),
     'widest': ('H0 V200', 'TOO FAST DOWN', 'V200, LANDS UNDER 25   NO FUEL LEFT'),
 }
-# the line of each title that says how to leave
-ENDS = {'aim': 'ENTER PLAYS   C ENDS', 'land': 'ENTER PLAYS   C ENDS', 'snake': 'ENTER PLAYS   C ENDS',
-        'salvo': 'ENTER PLAYS   C ENDS', 'mines': 'ENTER PLAYS  0 SETTINGS  C ENDS'}
+ARROW = '\x1b'         # the arrow key's sign in a text (games/kids/pause.h)
+# the lines of each title that say how to leave
+ENDS = {'aim': ['ENTER PLAYS   C ENDS'], 'land': [f'ENTER PLAYS  {ARROW} PAUSES  C ENDS'], 'snake': [f'ENTER PLAYS  {ARROW} PAUSES  C ENDS'],
+        'salvo': [f'ENTER PLAYS  {ARROW} PAUSES  C ENDS'], 'mines': ['ENTER PLAYS  0 SETTINGS  C ENDS', f'{ARROW} IN A GAME PAUSES IT']}
+# docs/pause.md: what a stopped game says, in every game the same, and where
+BOX = [('T', 110, 124, 2, f'{ARROW} ENDS THE GAME'), ('T', 134, 148, 1, 'ANY OTHER KEY PLAYS ON')]
+NIGHT = {'land': 362, 'catch': 336, 'rocks': 336}      # the 0 key's x on the title, with a moon or a sun 13 px after it
 MINES_BOARDS = 3
 # 3720, MOLES, CATCH: the title's (centre, row, px, the number's scale) a level, px a life, lives a level, the end's rows and
 # the star that marks the best there, and the last score in marks on the title and at the end, worked out by hand
@@ -162,12 +166,25 @@ def judge(game, name, items):
     texts = [i[4] for i in items if i[0] == 'T']
     yield from fits(items)
     words = name.split()
-    if words[0] == 'title' and game in ENDS and ENDS[game] not in texts:
-        yield f'no {ENDS[game]!r}'
+    if words[0] == 'title':
+        for t in ENDS.get(game, ()):
+            if t not in texts:
+                yield f'no {t!r}'
+        if game in NIGHT:
+            z = caps(items).get('0')
+            if not z or z[0] != NIGHT[game] or not any(i[0] == 'I' and i[3:] == (11, 11) and 13 < i[1] - z[0] < 20 for i in items):
+                yield 'no 0 key with a moon or a sun beside it'
+    if name == 'stopped':
+        if [i for i in items if i[0] == 'T' and 80 <= i[1] < 320 and 70 <= i[2] < 166] != BOX or ('B', 80, 70, 240, 96) not in items:
+            yield 'no box of a stopped game'
+        return
     if words[0] == 'title' and game in KIDS:
         c = caps(items).get('C')
         if not c or not any(i[0] == 'T' and i[4] == 'ENDS' and i[2] == c[1] + 3 and 13 < i[1] - c[0] < 24 for i in items):
             yield 'no C key with ENDS beside it'
+        c = [i for i in items if i[0] == 'T' and i[4] == 'PAUSE']
+        if len(c) != 1 or not any(i[0] == 'B' and i[4] == 13 and i[2] == c[0][2] - 3 and 13 < c[0][1] - i[1] < 24 for i in items):
+            yield 'no arrow key with PAUSE beside it'
     if words[0] == 'title' and game == 'moles':
         k = caps(items)
         rows = [[k.get(d) for d in r] for r in ('789', '456', '123')]      # as the calculator has them
@@ -176,7 +193,7 @@ def judge(game, name, items):
         elif any(len({p[1] for p in r}) > 1 or not r[0][0] < r[1][0] < r[2][0] for r in rows) \
                 or any(len({r[c][0] for r in rows}) > 1 for c in range(3)) or not rows[0][0][1] < rows[1][0][1] < rows[2][0][1]:
             yield 'the keys 1 to 9 are not laid out as on the calculator'
-    if game == 'land' and name != 'title':
+    if game == 'land' and name not in ('title', 'stopped'):
         top, *why = LAND[name]
         if top not in texts:
             yield f'the top line is not {top!r}'
@@ -215,14 +232,14 @@ def judge(game, name, items):
 
 def expected(game):
     if game == 'land':
-        return ['title', *LAND]
+        return ['title', 'stopped', *LAND]
     if game == 'mines':
-        return ['title'] + [f'{s} {b} {v}' for v in (999, 1000, 1709, 99999, 100000) for b in range(MINES_BOARDS)
+        return ['title', 'stopped'] + [f'{s} {b} {v}' for v in (999, 1000, 1709, 99999, 100000) for b in range(MINES_BOARDS)
                             for s in ('title', 'play', 'won', 'newbest')]
     if game in KIDS:
         levels = range(len(KIDS[game]['title']))
-        return ['title'] + [n for v in CASES for n in [f'title - {v}'] + [f'{s} {l} {v}' for l in levels for s in ('play', 'over')]]
-    return ['title']
+        return ['title', 'stopped'] + [n for v in CASES for n in [f'title - {v}'] + [f'{s} {l} {v}' for l in levels for s in ('play', 'over')]]
+    return ['title', 'stopped']
 
 
 def main():

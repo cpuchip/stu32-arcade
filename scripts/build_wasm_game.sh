@@ -17,9 +17,9 @@ make -s -C "$ROOT" build/firmware/.pin
 mkdir -p "$OUT"
 cd "$ROOT" # relative paths, so nothing of this checkout's location reaches the module
 "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -ffp-contract=off \
-    -Wall -Wextra -Werror -Wno-missing-field-initializers -DAPP_DEF=babal_app -Igames/babal/app -Igames/babal/core -Ibuild/firmware/firmware \
+    -Wall -Wextra -Werror -Wno-missing-field-initializers -DAPP_DEF=babal_app -Igames/babal/app -Igames/babal/core -Igames/kids -Ibuild/firmware/firmware \
     -Wl,--allow-undefined -Wl,-z,stack-size=65536 -o "$OUT/babal.wasm" sdk/wasm/guest.c games/babal/app/babal_app.c games/babal/app/render.c \
-    build/firmware/firmware/font5x7.c games/babal/core/*.c -lm
+    build/firmware/firmware/font5x7.c build/firmware/firmware/draw.c games/babal/core/*.c -lm
 AOT_FLAGS="--target=xtensa --cpu=esp32s3"
 # shellcheck disable=SC2086
 "$WAMRC" $AOT_FLAGS -o "$OUT/babal.aot" "$OUT/babal.wasm" > /dev/null

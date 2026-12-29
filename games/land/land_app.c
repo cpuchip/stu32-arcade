@@ -8,11 +8,12 @@
 #include "apps.h"
 #include "draw.h"
 #include "land_logic.h"
+#include "pause.h"
 
-enum { TITLE, FLY, ENDED, OVER };
+enum { TITLE, FLY, ENDED, OVER, PAUSED };
 #define SAVE_MAGIC 'L'
 #define SAVE_VERSION 1
-#define SAVE_BYTES 16   /* magic, version, best (4), landings (4), crashes (4), 2 zeros */
+#define SAVE_BYTES 16   /* magic, version, best (4), landings (4), crashes (4), night, a zero */
 #define TICK_MAX_MS 100 /* a long tick is taken as this, so nothing jumps */
 #define ENDED_MS 1500   /* LANDED or CRASHED shows this long */
 #define AGAIN_MS 500    /* GAME OVER takes ENTER after this */
@@ -21,6 +22,9 @@ enum { TITLE, FLY, ENDED, OVER };
 
 typedef struct {
     int state;
+    int was;                          /* PAUSED: the state the arrow stopped, */
+    uint32_t paused_at, played;       /* when, and what it left of a tick, for the next one (pause_played) */
+    bool night;                       /* kept */
     uint64_t seed;
     uint32_t best, landings, crashes; /* kept */
     uint32_t score;
@@ -52,6 +56,7 @@ static void app_load_cb(void *ctx, const uint8_t *save, uint32_t n)
     c->best = get32(save + 2);
     c->landings = get32(save + 6);
     c->crashes = get32(save + 10);
+    c->night = save[14] == 1;         /* 0 in every save from before night */
 }
 
 static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
@@ -65,6 +70,7 @@ static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
     put32(save + 2, c->best);
     put32(save + 6, c->landings);
     put32(save + 10, c->crashes);
+    save[14] = c->night;
 }
 
 static void app_start_cb(void *ctx)
@@ -88,6 +94,7 @@ static void new_round(land_ctx *c, int32_t fuel, uint32_t at)
     c->s.held = held;
     c->acc = 0;
     c->started = at;
+    c->played = 0;
     c->state = FLY;
 }
 
@@ -140,18 +147,42 @@ static bool ship_held(const land_ctx *c, uint8_t ship)
 static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
 {
     land_ctx *c = ctx;
+    bool play_on = false;
+    if (down && key == APP_KEY_BACK) {
+        if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
+            return false;
+        if (c->state == FLY || c->state == ENDED) {
+            c->was = c->state;
+            c->paused_at = ms;
+            c->played += pause_played(ms, c->now, c->started);
+            c->state = PAUSED;
+        } else {
+            c->state = TITLE;
+        }
+        return true;
+    }
+    if (down && c->state == PAUSED) { /* the key plays on, and does what it does */
+        c->state = c->was;
+        c->started = ms;
+        c->end_at += ms - c->paused_at;
+        play_on = true;
+    }
     int i = ship_key(key);
     if (i >= 0 && (c->state != TITLE || !down)) { /* held through a round's end, a key stays held into the next */
         c->keys_down = (uint16_t)(down ? c->keys_down | 1u << i : c->keys_down & ~(1u << i));
         if (down || !ship_held(c, SHIP_KEYS[i].ship))
             land_key(&c->s, SHIP_KEYS[i].ship, down);
-        return false;
+        return play_on;
+    }
+    if (down && key == APP_KEY_0 && c->state == TITLE) {
+        c->night = !c->night;
+        return true;
     }
     if (down && key == APP_KEY_ENTER && (c->state == TITLE || (c->state == OVER && ms - c->end_at >= AGAIN_MS))) {
         new_game(c, ms);
         return true;
     }
-    return false;
+    return play_on;
 }
 
 static void round_end(land_ctx *c, enum land_end e, int mult)
@@ -180,7 +211,7 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
 {
     land_ctx *c = ctx;
     c->now += ms;
-    if (c->state == TITLE)
+    if (c->state == TITLE || c->state == PAUSED)
         return 100;
     if (c->state == ENDED && c->now - c->end_at >= ENDED_MS) {
         /* a round starts on a tick or a key, and its first step is on the next tick */
@@ -194,7 +225,8 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     }
     if (c->state != FLY)
         return LAND_STEP_MS;
-    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the round began */
+    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the round began, or went on */
+    c->played = 0;
     c->acc += dt > TICK_MAX_MS ? TICK_MAX_MS : dt;
     while (c->acc >= LAND_STEP_MS && c->state == FLY) {
         c->acc -= LAND_STEP_MS;
@@ -271,7 +303,7 @@ static void draw_ship(ls027_frame *f, const land_ctx *c, int dx)
     ship_line(f, s, dx, -6, 1, 6, 1);
     ship_line(f, s, dx, -8, 6, -4, 6);
     ship_line(f, s, dx, 4, 6, 8, 6);
-    if (c->state == FLY && s->fired && (c->steps & 1)) {
+    if ((c->state == FLY || (c->state == PAUSED && c->was == FLY)) && s->fired && (c->steps & 1)) {
         ship_line(f, s, dx, -2, 2, 0, 11);
         ship_line(f, s, dx, 2, 2, 0, 11);
     }
@@ -348,9 +380,8 @@ static void draw_why(ls027_frame *f, const land_ship *s)
     centred(f, 127, 1, t);
 }
 
-static void app_draw_cb(void *ctx, ls027_frame *f)
+static void draw_all(ls027_frame *f, const land_ctx *c)
 {
-    land_ctx *c = ctx;
     char t[24];
     draw_clear(f);
     if (c->state == TITLE) {
@@ -358,7 +389,8 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         centred(f, 100, 2, "4 6 OR SOFT 1 6 TURN");
         centred(f, 120, 2, "7 8 9 \xd7 GOLD SOFT 2 5 THRUST");
         centred(f, 144, 1, "SET IT DOWN ON A PAD, UPRIGHT AND SLOW");
-        centred(f, 168, 2, "ENTER PLAYS   C ENDS");
+        pause_centred(f, 168, 2, "ENTER PLAYS  " PAUSE_ARROW " PAUSES  C ENDS");
+        night_key(f, 362, 10, c->night);
         if (c->best > 0) {
             label(t, "BEST ", (int32_t)c->best);
             centred(f, 200, 2, t);
@@ -384,8 +416,18 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         label(t, "BEST ", (int32_t)c->best);
         centred(f, 116, 2, t);
         if (c->now - c->end_at >= AGAIN_MS)
-            centred(f, 142, 1, "ENTER PLAYS");
+            pause_centred(f, 142, 1, "ENTER PLAYS   " PAUSE_ARROW " TITLE");
+    } else if (c->state == PAUSED) {
+        pause_box(f);
     }
+}
+
+static void app_draw_cb(void *ctx, ls027_frame *f)
+{
+    const land_ctx *c = ctx;
+    draw_all(f, c);
+    if (c->night)
+        night_turn(f);
 }
 
 const app_def land_app = {"LAND", sizeof(land_ctx), app_load_cb, app_start_cb, app_key_cb, app_tick_cb,

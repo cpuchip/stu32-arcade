@@ -6,9 +6,10 @@
 
 #include "apps.h"
 #include "draw.h"
+#include "pause.h"
 #include "snake_logic.h"
 
-enum { TITLE, PLAY, OVER };
+enum { TITLE, PLAY, OVER, PAUSED };
 #define SAVE_MAGIC 'S'
 #define SAVE_VERSION 1
 #define SAVE_BYTES 16    /* magic, version, best (4), games (4), the mode, 5 zeros */
@@ -20,6 +21,7 @@ enum { TURN, ABSOLUTE }; /* the mode: TURN, the default, or 8 2 4 6 */
 
 typedef struct {
     int state;
+    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     uint64_t seed;
     uint32_t best, games; /* kept */
     uint8_t mode;         /* kept */
@@ -80,6 +82,7 @@ static void new_game(snake_ctx *c, uint32_t at)
     snake_init(&c->g, c->seed, c->games++);
     c->acc = 0;
     c->started = at;
+    c->played = 0;
     c->state = PLAY;
 }
 
@@ -88,19 +91,32 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
     snake_ctx *c = ctx;
     if (!down)
         return false;
-    if (c->state == PLAY) {
+    if (key == APP_KEY_BACK) {
+        if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
+            return false;
+        if (c->state == PLAY)
+            c->played += pause_played(ms, c->now, c->started);
+        c->state = c->state == PLAY ? PAUSED : TITLE;
+        return true;
+    }
+    if (c->state == PLAY || c->state == PAUSED) {
+        bool play_on = c->state == PAUSED; /* any other key plays on, and does what it does */
+        if (play_on) {
+            c->state = PLAY;
+            c->started = ms;
+        }
         if (c->mode == TURN) {
             if (key == APP_KEY_4 || key == APP_KEY_SOFT1)
                 snake_turn(&c->g, false);
             else if (key == APP_KEY_6 || key == APP_KEY_SOFT6)
                 snake_turn(&c->g, true);
-            return false; /* the picture changes on the step */
+            return play_on; /* the picture changes on the step */
         }
         int dir = key == APP_KEY_8 ? SNAKE_UP : key == APP_KEY_6 ? SNAKE_RIGHT : key == APP_KEY_2 ? SNAKE_DOWN
                 : key == APP_KEY_4 ? SNAKE_LEFT : -1;
         if (dir >= 0)
             snake_offer(&c->g, dir);
-        return false;
+        return play_on;
     }
     if (c->state == TITLE && (key == APP_KEY_4 || key == APP_KEY_6)) {
         c->mode = c->mode == TURN ? ABSOLUTE : TURN;
@@ -121,7 +137,8 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
         return 100;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began */
+    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
+    c->played = 0;
     c->acc += dt > TICK_MAX_MS ? TICK_MAX_MS : dt;
     while (c->state == PLAY && c->acc >= snake_interval(c->g.eaten)) {
         c->acc -= snake_interval(c->g.eaten);
@@ -215,7 +232,7 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
                                            : "8 2 4 6 GO UP, DOWN, LEFT, RIGHT");
         centred(f, 134, 1, "4 OR 6 HERE CHANGES THE KEYS");
         centred(f, 156, 1, "EAT, GROW, AND KEEP OFF THE WALLS AND YOURSELF");
-        centred(f, 176, 2, "ENTER PLAYS   C ENDS");
+        pause_centred(f, 176, 2, "ENTER PLAYS  " PAUSE_ARROW " PAUSES  C ENDS");
         if (c->best > 0) {
             label(t, "BEST ", c->best);
             centred(f, 204, 2, t);
@@ -232,7 +249,9 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         label(t, "BEST ", c->best);
         centred(f, 116, 2, t);
         if (c->now - c->end_at >= AGAIN_MS)
-            centred(f, 142, 1, "ENTER PLAYS");
+            pause_centred(f, 142, 1, "ENTER PLAYS   " PAUSE_ARROW " TITLE");
+    } else if (c->state == PAUSED) {
+        pause_box(f);
     }
 }
 

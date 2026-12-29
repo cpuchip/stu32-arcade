@@ -24,10 +24,10 @@ ok=1
 red() { echo "RED: $*"; ok=0; }
 
 for f in "$G/land_logic.c" "$G/land_app.c"; do
-    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
+    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$ROOT/games/kids" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
 done
 build_trace() { cc $1 -I"$2" -o "$3" "$ROOT/tests/land_trace.c" "$2/land_logic.c" || { red "build in $2"; return 1; }; }
-build_app() { cc $SAN -DAPP_DEF=land_app -I"$2" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/land_app.c" \
+build_app() { cc $SAN -DAPP_DEF=land_app -I"$2" -I"$ROOT/games/kids" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/land_app.c" \
     "$2/land_logic.c" "$FW/draw.c" "$FW/font5x7.c" || { red "build in $2"; return 1; }; }
 build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_fast" && build_app x "$G" "$B/app" \
     || { echo "RED: build"; exit 1; }
@@ -92,7 +92,7 @@ for s in play refuse; do
 done
 if [ -n "${WASI_SDK:-}" ] && [ -n "${WAMRC:-}" ] && [ -n "${WAMR_TREE:-}" ]; then
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -Wall -Wextra -Werror \
-        -Wno-missing-field-initializers -DAPP_DEF=land_app -I"$G" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
+        -Wno-missing-field-initializers -DAPP_DEF=land_app -I"$G" -I"$ROOT/games/kids" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
         -o "$B/land.wasm" "$ROOT/sdk/wasm/guest.c" "$G/land_app.c" "$G/land_logic.c" "$FW/draw.c" "$FW/font5x7.c" \
         && "$WAMRC" --target=x86_64 -o "$B/land-x86.aot" "$B/land.wasm" > "$B/wamrc.log" 2>&1 || red "4 wasm: build"
     python3 - "$B/land-x86.aot" "$B/land_wasm_app.c" <<'PY'
@@ -204,7 +204,7 @@ app_plant turnrelease 's/if \(down \|\| !ship_held\(c, SHIP_KEYS\[i\].ship\)\)/i
     play "either turn key's release letting go a turn held by two"
 app_plant plus 's/\{APP_KEY_SOFT5, LAND_KEY_THRUST\},/{APP_KEY_SOFT5, LAND_KEY_THRUST}, {APP_KEY_PLUS, LAND_KEY_THRUST},/' play \
     "+ firing the engine"
-app_plant tickenter 's/c->state == OVER \&\& ms - c->end_at/c->state == OVER \&\& c->now - c->end_at/' refuse \
+app_plant tickenter 's/ms - c->end_at >= AGAIN_MS/c->now - c->end_at >= AGAIN_MS/' refuse \
     "ENTER judged by the last tick's time"
 
 [ "$ok" = 1 ] && echo "landcheck: GREEN" || { echo "landcheck: RED"; exit 1; }

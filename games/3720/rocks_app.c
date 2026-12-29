@@ -7,12 +7,14 @@
 #include "apps.h"
 #include "draw.h"
 #include "kids_draw.h"
+#include "pause.h"
 #include "rocks_logic.h"
 
-enum { TITLE, PLAY, OVER };
+enum { TITLE, PLAY, OVER, PAUSED };
 #define SAVE_MAGIC '7'
 #define SAVE_VERSION 1
-#define SAVE_BYTES 16    /* magic, version, best gentle (4), best full (4), games (4), 2 zeros */
+#define SAVE_BYTES 17    /* magic, version, best gentle (4), best full (4), games (4), 2 zeros, night */
+#define SAVE_V1_BYTES 16 /* the save from before night, which ends at the zeros */
 #define AGAIN_MS 500     /* the end takes ENTER after this */
 #define BURSTS 6
 #define BURST_STEPS 4
@@ -24,9 +26,11 @@ typedef struct {
 
 typedef struct {
     int state;
+    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     bool full;           /* the mode picked on the title; it opens on gentle */
     uint32_t seed;
     uint32_t best[2], games; /* kept */
+    bool night;          /* kept */
     uint32_t now, started, end_at;
     rocks_game g;
     burst b[BURSTS];
@@ -71,11 +75,13 @@ static uint32_t get32(const uint8_t *b)
 static void app_load_cb(void *ctx, const uint8_t *save, uint32_t n)
 {
     rocks_ctx *c = ctx;
-    if (n < SAVE_BYTES || save[0] != SAVE_MAGIC || save[1] != SAVE_VERSION || save[14] || save[15])
+    if (n < SAVE_V1_BYTES || save[0] != SAVE_MAGIC || save[1] != SAVE_VERSION || save[14] || save[15]
+        || (n >= SAVE_BYTES && save[16] > 1))
         return;          /* taken whole or not at all */
     c->best[0] = get32(save + 2);
     c->best[1] = get32(save + 6);
     c->games = get32(save + 10);
+    c->night = n >= SAVE_BYTES && save[16];
 }
 
 static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
@@ -89,6 +95,7 @@ static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
     put32(save + 2, c->best[0]);
     put32(save + 6, c->best[1]);
     put32(save + 10, c->games);
+    save[16] = c->night;
 }
 
 static void app_start_cb(void *ctx)
@@ -110,6 +117,7 @@ static void new_game(rocks_ctx *c, uint32_t at)
     memset(c->b, 0, sizeof c->b);
     c->tune_until = 0;
     c->started = at;
+    c->played = 0;
     c->state = PLAY;
 }
 
@@ -137,14 +145,31 @@ static int key_of(int key)
 static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
 {
     rocks_ctx *c = ctx;
-    if (c->state == PLAY) {
+    if (down && key == APP_KEY_BACK) {
+        if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
+            return false;
+        if (c->state == PLAY)
+            c->played += pause_played(ms, c->now, c->started);
+        c->state = c->state == PLAY ? PAUSED : TITLE;
+        return true;
+    }
+    if (c->state == PLAY || c->state == PAUSED) {
+        bool play_on = down && c->state == PAUSED; /* any other key plays on, and does what it does */
+        if (play_on) {
+            c->state = PLAY;
+            c->started = ms;
+        }
         rocks_key(&c->g, key_of(key), down);
-        return false; /* the picture changes on the step */
+        return play_on; /* the picture changes on the step */
     }
     if (!down)
         return false;
     if (c->state == TITLE && (key == APP_KEY_4 || key == APP_KEY_SOFT1 || key == APP_KEY_6 || key == APP_KEY_SOFT6)) {
         c->full = key == APP_KEY_6 || key == APP_KEY_SOFT6;
+        return true;
+    }
+    if (c->state == TITLE && key == APP_KEY_0) {
+        c->night = !c->night;
         return true;
     }
     if (key == APP_KEY_ENTER && (c->state == TITLE || ms - c->end_at >= AGAIN_MS)) {
@@ -186,7 +211,8 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     c->now += ms;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began */
+    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
+    c->played = 0;
     c->sound = 0;
     rocks_tick(&c->g, dt, each_step, c);
     static const uint16_t lost[] = {392, 120, 0, 40, 330, 120, 0, 40, 262, 300}; /* (hz, ms); 0: a rest */
@@ -373,13 +399,14 @@ static void draw_title(ls027_frame *f, const rocks_ctx *c)
     for (int d = 0; d < 3; d++)
         draw_fill(f, x + 4 + 6 * d, 177, 2, 2, DRAW_DARK);
     kids_c_ends(f, 36, 206);
+    pause_key(f, 90, 206);
+    night_key(f, 336, 10, c->night);
     if (c->now / 500 % 2 == 0)
         kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 206, "ENTER", 1);
 }
 
-static void app_draw_cb(void *ctx, ls027_frame *f)
+static void draw_all(ls027_frame *f, const rocks_ctx *c)
 {
-    rocks_ctx *c = ctx;
     draw_clear(f);
     if (c->state == TITLE) {
         draw_title(f, c);
@@ -395,7 +422,17 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         score_at(f, 200, 110, 160, c->g.full, c->best[c->g.full]);
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
+    } else if (c->state == PAUSED) {
+        pause_box(f);
     }
+}
+
+static void app_draw_cb(void *ctx, ls027_frame *f)
+{
+    const rocks_ctx *c = ctx;
+    draw_all(f, c);
+    if (c->night)
+        night_turn(f);
 }
 
 const app_def rocks_app = {"3720", sizeof(rocks_ctx), app_load_cb, app_start_cb, app_key_cb, app_tick_cb,

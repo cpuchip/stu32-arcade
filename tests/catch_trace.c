@@ -8,16 +8,19 @@
 
 #include "catch_logic.h"
 
+static const char KINDS[] = "smcrh"; /* enum catch_kind */
+
 static void state(const catch_game *g, void *arg)
 {
     (void)arg;
-    printf("S step=%" PRIu32 " acc=%" PRIu32 " bx=%d score=%" PRIu32 " lives=%d fall=%d gap=%d max=%d count=%d last=%d"
-           " bump=%d over=%d stars=",
-           g->step, g->acc, g->bx, g->score, g->lives, g->fall, g->gap, g->max, g->count, g->last, g->bump, g->over);
+    printf("S step=%" PRIu32 " acc=%" PRIu32 " bx=%d score=%" PRIu32 " caught=%" PRIu32 " lives=%d fall=%d gap=%d max=%d"
+           " count=%d last=%d came=%d dazed=%d bump=%d over=%d things=",
+           g->step, g->acc, g->bx, g->score, g->caught, g->lives, g->fall, g->gap, g->max, g->count, g->last, g->came,
+           g->dazed, g->bump, g->over);
     if (!g->n)
         putchar('-');
     for (int i = 0; i < g->n; i++)
-        printf("%s%d,%d", i ? ";" : "", g->star[i].x, g->star[i].y);
+        printf("%s%c%d,%d", i ? ";" : "", KINDS[g->thing[i].kind], g->thing[i].x, g->thing[i].y);
     putchar('\n');
 }
 
@@ -40,6 +43,9 @@ static void set(catch_game *g, const char *name, long v)
     else if (!strcmp(name, "max")) g->max = (uint8_t)v;
     else if (!strcmp(name, "count")) g->count = (uint16_t)v;
     else if (!strcmp(name, "last")) g->last = (int16_t)v;
+    else if (!strcmp(name, "caught")) g->caught = (uint32_t)v;
+    else if (!strcmp(name, "came")) g->came = (uint8_t)v;
+    else if (!strcmp(name, "dazed")) g->dazed = (uint8_t)v;
     else if (!strcmp(name, "acc")) g->acc = (uint32_t)v;
 }
 
@@ -73,10 +79,11 @@ int main(int argc, char **argv)
             }
         } else if (!strcmp(w, "set") && a1 && a2) {
             set(&g, a1, strtol(a2, NULL, 10));
-        } else if (!strcmp(w, "star") && a1 && a2) {
-            if (g.n < CATCH_STARS)
-                g.star[g.n++] = (catch_star){(int16_t)atoi(a1), (int16_t)atoi(a2)};
-        } else if (!strcmp(w, "clear") && a1 && !strcmp(a1, "stars")) {
+        } else if (!strcmp(w, "thing") && a1 && a2 && a3) {
+            const char *k = strchr(KINDS, a1[0]);
+            if (g.n < CATCH_STARS && k && a1[0])
+                g.thing[g.n++] = (catch_thing){(int16_t)atoi(a2), (int16_t)atoi(a3), (uint8_t)(k - KINDS)};
+        } else if (!strcmp(w, "clear") && a1 && !strcmp(a1, "things")) {
             g.n = 0;
         } else if (!strcmp(w, "draw?")) {
             printf("draw %" PRIu32 "\n", catch_draw(&g, 1000));

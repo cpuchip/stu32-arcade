@@ -10,7 +10,7 @@ BABAL_SRC := $(wildcard games/babal/core/*.c)
 BABAL_OBJ := $(BABAL_SRC:%.c=$(BUILD)/%.o)
 CARGO ?= $(shell command -v cargo || echo $(HOME)/.cargo/bin/cargo)
 
-.PHONY: all test oracle ref clean frames apphost appcheck driftcheck sdkcheck aimcheck landcheck snakecheck minescheck salvocheck rockscheck molescheck catchcheck lookcheck
+.PHONY: all test oracle ref clean frames apphost appcheck driftcheck pausecheck sdkcheck aimcheck landcheck snakecheck minescheck salvocheck rockscheck molescheck catchcheck lookcheck
 
 # The firmware's font and frame/app headers, read-only at FIRMWARE_PIN, exported with git archive
 # from a local clone (FIRMWARE_REPO), never built in it.
@@ -23,7 +23,7 @@ $(FW)/.pin: FIRMWARE_PIN
 	rm -rf $(FW) && mkdir -p $(FW)
 	git -C $(FIRMWARE_REPO) archive $(FIRMWARE_PIN) $(FW_FILES) | tar -x -C $(FW)
 	echo $(FIRMWARE_PIN) > $@
-APP_CFLAGS = -Igames/babal/app -Igames/babal/core -Ioracle -I$(FW)/firmware
+APP_CFLAGS = -Igames/babal/app -Igames/babal/core -Igames/kids -Ioracle -I$(FW)/firmware
 # the app's own sources alone, under the frame guard (the host tools around them may use more)
 $(BUILD)/app-frames.ok: games/babal/app/babal_app.c games/babal/app/render.c games/babal/app/babal_app.h games/babal/app/render.h $(FW)/.pin
 	for f in games/babal/app/babal_app.c games/babal/app/render.c; do $(CC) $(CFLAGS) $(FRAME) $(APP_CFLAGS) -c $$f -o /dev/null || exit 1; done
@@ -36,7 +36,7 @@ frames: $(BUILD)/frames
 
 APP_SRC := games/babal/app/babal_app.c games/babal/app/render.c
 $(BUILD)/apphost: tools/apphost.c tools/render_ref.c $(APP_SRC) games/babal/app/babal_app.h games/babal/app/render.h $(ORACLE_SRC) oracle/oracle.h $(BUILD)/libbabal.a $(FW)/.pin
-	$(CC) $(CFLAGS) $(APP_CFLAGS) tools/apphost.c tools/render_ref.c $(APP_SRC) $(FW)/firmware/font5x7.c oracle/out.c oracle/game.c \
+	$(CC) $(CFLAGS) $(APP_CFLAGS) tools/apphost.c tools/render_ref.c $(APP_SRC) $(FW)/firmware/font5x7.c $(FW)/firmware/draw.c oracle/out.c oracle/game.c \
 		$(BUILD)/libbabal.a -lm -o $@
 apphost: $(BUILD)/apphost $(BUILD)/app-frames.ok
 
@@ -78,6 +78,10 @@ molescheck: $(FW)/.pin
 	oracle/moles_check.sh
 catchcheck: $(FW)/.pin
 	oracle/catch_check.sh
+
+# The way out and night in all nine games (docs/pause.md): a stop changes nothing, the saves both ways, plants
+pausecheck: $(FW)/.pin
+	oracle/pause_check.sh
 
 # Babal as a WebAssembly game against Babal native (needs WASI_SDK, WAMRC and WAMR_TREE; oracle/wasm_check.sh)
 wasmcheck: $(FW)/.pin

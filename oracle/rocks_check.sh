@@ -9,7 +9,7 @@
 #     every state line of the C against the model's;
 #   4 the app on the SDK runner: scripts from oracle/rocks/appscript.py with their frame hashes (key frames too)
 #     against oracle/rocks/frames/, each tick's ask (-nexts), the save and the sound the rules give; a game left
-#     running with no save and with five damaged ones that must be refused; with WASI_SDK, WAMRC and WAMR_TREE set,
+#     running with no save and with six damaged ones that must be refused; with WASI_SDK, WAMRC and WAMR_TREE set,
 #     the same through the .wasm and the bridge, which must give the same;
 #   5 planted faults, each of which must turn its check red; a plant that does not build or changes nothing is red.
 # The logic and the app build under ASan and UBSan and the frame guard. --bless rewrites the frame hashes.
@@ -89,12 +89,13 @@ for s in $SCRIPTS; do
 done
 good=$(cd "$O" && python3 appscript.py loadfile)
 printf '%s' "$good" | xxd -r -p > "$B/refuse.load"
-# five damaged saves: the wrong magic, the wrong version, 15 bytes, a non-zero last byte, a non-zero byte 14
+# six damaged saves: the wrong magic, the wrong version, 15 bytes, a non-zero byte 15, a non-zero byte 14, a night of 2
 printf '%s' "58${good:2}" | xxd -r -p > "$B/bad-magic.load"
 printf '%s' "${good:0:2}02${good:4}" | xxd -r -p > "$B/bad-version.load"
 printf '%s' "${good:0:30}" | xxd -r -p > "$B/bad-short.load"
-printf '%s' "${good:0:30}01" | xxd -r -p > "$B/bad-tail.load"
+printf '%s' "${good:0:30}01${good:32}" | xxd -r -p > "$B/bad-tail.load"
 printf '%s' "${good:0:28}05${good:30}" | xxd -r -p > "$B/bad-tail14.load"
+printf '%s' "${good:0:32}02" | xxd -r -p > "$B/bad-night.load"
 script_of() { echo "$B/app-${1%%-*}.txt"; }
 app_run() { # app_run RUNNER NAME SUFFIX -> $B/NAME.SUFFIX.{hashes,save,out,nexts}
     local seed=5 load=()
@@ -121,7 +122,7 @@ expect() { # expect NAME SUFFIX: the script's last line, '# expect save HEX tune
     cmp -s "$B/$1.$sfx.hashes" "$O/frames/$1.hashes" || { red "4 app $1: frame hashes differ from oracle/$GAME/frames"; return; }
     echo "  4 app $1: $(wc -l < "$B/$1.$sfx.hashes") frames as committed, $(wc -l < "$B/$1.$sfx.nexts") ticks' asks; $tunes tunes, $tones tones; save as expected"
 }
-APPRUNS="$SCRIPTS $MID-magic $MID-version $MID-short $MID-tail $MID-tail14"
+APPRUNS="$SCRIPTS $MID-magic $MID-version $MID-short $MID-tail $MID-tail14 $MID-night"
 for s in $APPRUNS; do
     app_run "$B/app" "$s" app || red "4 app $s: the runner failed ($(tail -1 "$B/$s.app.out"))"
     expect "$s"
@@ -174,12 +175,15 @@ app_plant() { # app_plant NAME PERL RUN WHAT: a plant in the app, judged by chec
         [ "$caught" = 1 ] && echo "  5 plant: $4: check 4 red" || red "5 plant: $4 passes check 4"
     fi
 }
-app_plant tailok 's/ \|\| save\[14\] \|\| save\[15\]\)/)/' $MID-tail "a save with a non-zero tail taken"
+app_plant tailok 's/ \|\| save\[14\] \|\| save\[15\]\n/ || save[14]\n/' $MID-tail "a save with a non-zero tail taken"
 app_plant tail14 's/ \|\| save\[14\] \|\|/ ||/' $MID-tail14 "a save with byte 14 set taken"
-app_plant short15 's/if \(n < SAVE_BYTES \|\|/if (n < 15 ||/' $MID-short "a 15-byte save taken"
+app_plant short15 's/if \(n < SAVE_V1_BYTES \|\|/if (n < 15 ||/' $MID-short "a 15-byte save taken"
+app_plant night2 's/save\[16\] > 1/save[16] > 2/' $MID-night "a save with a night of 2 taken"
+app_plant nonight 's/    if \(c->night\)\n        night_turn\(f\);\n//' refuse "night not drawn"
+app_plant nightkept 's/save\[16\] = c->night;/save[16] = 0;/' refuse "night not kept"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' $MID-magic "a save with the wrong magic taken"
 app_plant ask50 's/return ROCKS_STEP_MS - c->g.acc;/return ROCKS_STEP_MS;/' gentle "a tick asking 50 ms whatever is held"
-app_plant early 's/uint32_t dt = c->now - c->started < ms \? c->now - c->started : ms;/uint32_t dt = ms;/' gentle "the first tick counting time before ENTER"
+app_plant early 's/uint32_t dt = c->played \+ \(c->now - c->started < ms \? c->now - c->started : ms\);/uint32_t dt = c->played + ms;/' gentle "the first tick counting time before ENTER"
 app_plant bestlate 's/    if \(g->score > c->best\[g->full\]\)\n        c->best\[g->full\] = g->score;\n//' $MID "the best not kept as the score passes it"
 for k in 4:K4 SOFT1:KS1 6:K6 SOFT6:KS6 7:K7 8:K8 9:K9 SOFT2:KS2 GOLD:KG 5:K5 TIMES:KX SOFT5:KS5; do
     app_plant "no${k%:*}" "s/    case APP_KEY_${k%:*}: return ROCKS_${k#*:};\\n//" gentle "${k%:*} doing nothing"
@@ -194,7 +198,7 @@ app_plant noshieldtune 's/        app_tune\(shield, 3\);/        (void)shield;/'
 app_plant nochime 's/        app_tune\(extra, 2\);/        (void)extra;/' full "an extra ship silent"
 app_plant tunecut 's/\} else if \(c->now >= c->tune_until\) \{/} else if (c->tune_until || 1) {/' gentle "a beep cutting a tune short"
 app_plant again300 's/#define AGAIN_MS 500/#define AGAIN_MS 300/' gentle "the end taking ENTER at 0.3 s"
-app_plant enterplay 's/    if \(c->state == PLAY\) \{\n        rocks_key/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY) {\n        rocks_key/' gentle "ENTER restarting a game in play"
+app_plant enterplay 's/    if \(c->state == PLAY \|\| c->state == PAUSED\) \{\n        bool play_on/    if (c->state == PLAY \&\& down \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY || c->state == PAUSED) {\n        bool play_on/' gentle "ENTER restarting a game in play"
 app_plant wholeend 's/            if \(g->lost == 0 && !g->over\) \{/            if (g->lost == 0) {/' full "the ship whole again at the end"
 app_plant noship 's/                ship_at\(f, g->x \+ ox \* ROCKS_Q/                if (0) ship_at(f, g->x + ox * ROCKS_Q/' gentle "the ship not drawn"
 app_plant nowrap 's/    for \(int ox = -ROCKS_W; ox <= ROCKS_W; ox \+= ROCKS_W\)/    for (int ox = 0; ox <= 0; ox += ROCKS_W)/' gentle "nothing drawn again across the x seam"

@@ -3,7 +3,7 @@ name = MINES
 folder = GAMES
 app = mines_app
 sources = games/mines/mines_logic.c games/mines/mines_app.c
-include = games/mines
+include = games/mines games/kids
 flags =
 author = arcade (the games seat)
 # MIT (abacus decision 61)

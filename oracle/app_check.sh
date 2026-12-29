@@ -68,13 +68,18 @@ else echo "  RED: $left games left below their highest, $caught finished after a
 # The same harness under ASan and UBSan (no recovery): undefined behaviour fails the gate.
 echo "== under ASan and UBSan"
 # shellcheck disable=SC2086
-if cc $CFLAGS -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=undefined,float-cast-overflow -I"$ROOT/games/babal/app" -I"$ROOT/games/babal/core" -I"$ROOT/oracle" -I"$FW" \
-    "$ROOT/tools/apphost.c" "$ROOT/tools/render_ref.c" "$ROOT"/games/babal/app/*.c "$FW/font5x7.c" "$ROOT/oracle/out.c" "$ROOT/oracle/game.c" \
+if cc $CFLAGS -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=undefined,float-cast-overflow -I"$ROOT/games/babal/app" -I"$ROOT/games/babal/core" -I"$ROOT/games/kids" -I"$ROOT/oracle" -I"$FW" \
+    "$ROOT/tools/apphost.c" "$ROOT/tools/render_ref.c" "$ROOT"/games/babal/app/*.c "$FW/font5x7.c" "$FW/draw.c" "$ROOT/oracle/out.c" "$ROOT/oracle/game.c" \
     "$ROOT"/games/babal/core/*.c -lm -o "$B/apphost-san" 2> "$B/san-cc.err"; then
     for s in "$B"/scripts/*.txt; do
-        if ! timeout 300 "$B/apphost-san" "$s" "$B/san" "$B/san.frames" > /dev/null 2> "$B/san.err"; then
-            echo "  SANITIZER: $(basename "$s"): $(grep -m1 -E 'runtime error|ERROR' "$B/san.err" || tail -1 "$B/san.err")"; ok=0
-        fi
+        n=$(basename "$s" .txt)
+        (timeout 300 "$B/apphost-san" "$s" "$B/san-$n" "$B/san-$n.frames" > /dev/null 2> "$B/san-$n.err" && touch "$B/san-$n.ok"; rm -f "$B/san-$n.frames") &
+    done
+    wait
+    for s in "$B"/scripts/*.txt; do
+        n=$(basename "$s" .txt)
+        [ -e "$B/san-$n.ok" ] && continue
+        echo "  SANITIZER: $n: $(grep -m1 -E 'runtime error|ERROR' "$B/san-$n.err" || tail -1 "$B/san-$n.err")"; ok=0
     done
     [ "$ok" = 1 ] && echo "  clean on every script"
 else
@@ -117,9 +122,9 @@ PLANTS=(
     "babal_app.c|s/            if (b > 0)/            if (b > 1)/|a first-format best of 1 dropped"
     # Abacus's ruling (#4640): babalgame's best over all skills, its "New record!", its list
     "babal_app.c|s/bb_player_set_best_score(\&c->player, best_score(c));/bb_player_set_best_score(\&c->player, c->n_scores \&\& c->scores[0].skill == c->skill ? best_score(c) : 0);/|the best per skill again"
-    "babal_app.c|/    if (c->state == BABAL_PLAY \&\& !c->score_saved) {/,/^    }/s/add_score(c, c->player.points_counter.best_current_score, c->skill);/(void)0;/|an unfinished game's score dropped on leaving"
+    "babal_app.c|/    if ((c->state == BABAL_PLAY .*) \&\& !c->score_saved) {/,/^    }/s/add_score(c, c->player.points_counter.best_current_score, c->skill);/(void)0;/|an unfinished game's score dropped on leaving"
     # Michael's page of 2026-12-25 (A451): E, the original's rule put back; D and A, the old title's words
-    "babal_app.c|/    if (c->state == BABAL_PLAY \&\& !c->score_saved) {/,/^    }/s/c->player.points_counter.best_current_score/bb_player_score(\&c->player)/|leaving after a fall saves the lower score, the original's rule"
+    "babal_app.c|/    if ((c->state == BABAL_PLAY .*) \&\& !c->score_saved) {/,/^    }/s/c->player.points_counter.best_current_score/bb_player_score(\&c->player)/|leaving after a fall saves the lower score, the original's rule"
     "babal_app.c|s/\"STEER TO ROLL   THE BAR IS TIME\"/\"\"/|the old title, no word on how to go or the bar"
     "babal_app.c|s/STEER TO ROLL   THE BAR IS TIME/STEER TO ROLL                  /|the bar not named"
     "babal_app.c|s/4 6 SKILL  ENTER PLAYS  C ENDS/4 6 SKILL   ENTER PLAYS/|the old help line, no way out in it"
@@ -127,18 +132,28 @@ PLANTS=(
     "babal_app.c|s/ \&\& (int32_t)get32(e) > (int32_t)get32(e - 5)))/ \&\& 0))/|a save with scores out of order taken"
 )
 echo "== plants in the app (each must go red)"
-for p in "${PLANTS[@]}"; do
-    IFS='|' read -r file expr what <<< "$p"
-    P=$B/plant
-    rm -rf "$P" && mkdir -p "$P" && cp -r "$ROOT/games/babal/app" "$P/app"
+plant() { # plant N "FILE|EXPR|WHAT": its verdict on one line; red means caught
+    IFS='|' read -r file expr what <<< "$2"
+    local P=$B/plant-$1
+    mkdir -p "$P" && cp -r "$ROOT/games/babal/app" "$P/app"
     sed -i "$expr" "$P/app/$file"
-    if cmp -s "$P/app/$file" "$ROOT/games/babal/app/$file"; then echo "PLANT DID NOT APPLY: $what"; ok=0; continue; fi
+    if cmp -s "$P/app/$file" "$ROOT/games/babal/app/$file"; then echo "PLANT DID NOT APPLY: $what"; return; fi
     # shellcheck disable=SC2086
-    if ! cc $CFLAGS -I"$P/app" -I"$ROOT/games/babal/core" -I"$ROOT/oracle" -I"$FW" "$ROOT/tools/apphost.c" "$ROOT/tools/render_ref.c" "$P"/app/*.c \
-        "$FW/font5x7.c" "$ROOT/oracle/out.c" "$ROOT/oracle/game.c" "$ROOT"/games/babal/core/*.c -lm -o "$P/apphost" 2> "$P/cc.err"; then
-        echo "PLANT DID NOT BUILD: $what"; head -3 "$P/cc.err"; ok=0; continue
+    if ! cc $CFLAGS -I"$P/app" -I"$ROOT/games/babal/core" -I"$ROOT/games/kids" -I"$ROOT/oracle" -I"$FW" "$ROOT/tools/apphost.c" "$ROOT/tools/render_ref.c" "$P"/app/*.c \
+        "$FW/font5x7.c" "$FW/draw.c" "$ROOT/oracle/out.c" "$ROOT/oracle/game.c" "$ROOT"/games/babal/core/*.c -lm -o "$P/apphost" 2> "$P/cc.err"; then
+        echo "PLANT DID NOT BUILD: $what"; head -3 "$P/cc.err"; return
     fi
-    if check "$P/apphost" "$P/run" stop > "$P/result"; then echo "SURVIVED: $what"; ok=0; else echo "red: $what ($(sed 's/^  //' "$P/result"))"; fi
+    if check "$P/apphost" "$P/run" stop > "$P/result"; then echo "SURVIVED: $what"; else echo "red: $what ($(sed 's/^  //' "$P/result"))"; fi
+    rm -rf "${P:?}/run"
+}
+# ten at a time, each in its own folder; the verdicts are read in order at the end
+for i in "${!PLANTS[@]}"; do
+    n=$(printf %03d "$i")
+    plant "$n" "${PLANTS[$i]}" > "$B/plant-out-$n" 2>&1 &
+    [ $(((i + 1) % 10)) = 0 ] && wait
 done
+wait
+cat "$B"/plant-out-*
+[ "$(cat "$B"/plant-out-* | grep -c '^red: ')" = "${#PLANTS[@]}" ] || ok=0
 [ "$ok" = 1 ] && { echo "APP GATE GREEN"; exit 0; }
 echo "APP GATE RED"; exit 1

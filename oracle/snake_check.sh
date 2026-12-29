@@ -28,10 +28,10 @@ ok=1
 red() { echo "RED: $*"; ok=0; }
 
 for f in "$G/snake_logic.c" "$G/snake_app.c"; do
-    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
+    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$ROOT/games/kids" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
 done
 build_trace() { cc $1 -I"$2" -o "$3" "$ROOT/tests/snake_trace.c" "$2/snake_logic.c" || { red "build in $2"; return 1; }; }
-build_app() { cc $SAN -DAPP_DEF=snake_app -I"$2" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/snake_app.c" \
+build_app() { cc $SAN -DAPP_DEF=snake_app -I"$2" -I"$ROOT/games/kids" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/snake_app.c" \
     "$2/snake_logic.c" "$FW/draw.c" "$FW/font5x7.c" || { red "build in $2"; return 1; }; }
 build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_fast" && build_app x "$G" "$B/app" \
     || { echo "RED: build"; exit 1; }
@@ -118,7 +118,7 @@ for s in play refuse full midsave midsave-magic midsave-version midsave-short mi
 done
 if [ -n "${WASI_SDK:-}" ] && [ -n "${WAMRC:-}" ] && [ -n "${WAMR_TREE:-}" ]; then
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -Wall -Wextra -Werror \
-        -Wno-missing-field-initializers -DAPP_DEF=snake_app -I"$G" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
+        -Wno-missing-field-initializers -DAPP_DEF=snake_app -I"$G" -I"$ROOT/games/kids" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
         -o "$B/snake.wasm" "$ROOT/sdk/wasm/guest.c" "$G/snake_app.c" "$G/snake_logic.c" "$FW/draw.c" "$FW/font5x7.c" \
         && "$WAMRC" --target=x86_64 -o "$B/snake-x86.aot" "$B/snake.wasm" > "$B/wamrc.log" 2>&1 || red "4 wasm: build"
     python3 - "$B/snake-x86.aot" "$B/snake_wasm_app.c" <<'PY'
@@ -208,7 +208,7 @@ app_plant() { # app_plant NAME PERL RUN WHAT: a plant in snake_app.c, judged by 
 app_plant nocap 's/c->acc \+= dt > TICK_MAX_MS \? TICK_MAX_MS : dt;/c->acc += dt;/' refuse "no 100 ms cap"
 app_plant tuneswap 's/if \(e == SNAKE_DEAD\)\n                app_tune\(fall, 5\);\n            else\n                app_tune\(rise, 4\);/if (e == SNAKE_DEAD)\n                app_tune(rise, 4);\n            else\n                app_tune(fall, 5);/' refuse "the win's tune at death"
 app_plant nomagic 's/save\[0\] != SAVE_MAGIC \|\| //' midsave-magic "a save with the wrong magic taken"
-app_plant enterplay 's/    if \(c->state == PLAY\) \{\n        if \(c->mode == TURN\)/    if (c->state == PLAY \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY) {\n        if (c->mode == TURN)/' play "ENTER restarting a game in play"
+app_plant enterplay 's/    if \(c->state == PLAY \|\| c->state == PAUSED\) \{\n        bool play_on/    if (c->state == PLAY \&\& key == APP_KEY_ENTER) {\n        new_game(c, ms);\n        return true;\n    }\n    if (c->state == PLAY || c->state == PAUSED) {\n        bool play_on/' play "ENTER restarting a game in play"
 app_plant bestlate 's/            if \(c->g.eaten > c->best\)\n                c->best = c->g.eaten;\n//' midsave "the best not kept at each food"
 if plant turnswap snake_logic.c 's/\(right \? 1 : 3\)/(right ? 3 : 1)/' && build_trace "$STRICT -O2" "$B/plant-turnswap" "$B/p9"; then
     check3 "$B/p9" && red "5 plant: TURN's left and right swapped passes check 3" || echo "  5 plant: TURN's left and right swapped: check 3 red"

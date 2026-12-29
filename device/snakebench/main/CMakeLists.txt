@@ -8,4 +8,4 @@ endif()
 idf_component_register(
     SRCS snakebench_main.c "${SCRIPTS_C}" "${REPO}/games/snake/snake_app.c" "${REPO}/games/snake/snake_logic.c"
          "${FW}/draw.c" "${FW}/font5x7.c"
-    INCLUDE_DIRS . "${REPO}/games/snake" "${FW}" "${REPO}/build/device-snake")
+    INCLUDE_DIRS . "${REPO}/games/snake" "${REPO}/games/kids" "${FW}" "${REPO}/build/device-snake")

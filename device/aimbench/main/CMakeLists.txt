@@ -8,4 +8,4 @@ endif()
 idf_component_register(
     SRCS aimbench_main.c "${SCRIPTS_C}" "${REPO}/games/aim/aim_app.c" "${REPO}/games/aim/aim_logic.c" "${FW}/draw.c"
          "${FW}/font5x7.c"
-    INCLUDE_DIRS . "${REPO}/games/aim" "${FW}" "${REPO}/build/device-aim")
+    INCLUDE_DIRS . "${REPO}/games/aim" "${REPO}/games/kids" "${FW}" "${REPO}/build/device-aim")

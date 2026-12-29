@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "babal_app.h"
+#include "pause.h"
 #include "render.h"
 
 #define SAVE_MAGIC 'B'
@@ -90,15 +91,20 @@ static void babal_load(void *ctx, const uint8_t *save, uint32_t n)
     c->games = get32(save + 29);
 }
 
-static void babal_save(void *ctx, uint8_t *save, uint32_t cap)
+/* leaving a game unfinished keeps the most it showed. babalgame's back and restart keep the score of the moment, which
+ * a fall winds back */
+static void leave_game(babal_ctx *c)
 {
-    babal_ctx *c = ctx;
-    /* leaving a game unfinished keeps the most it showed. babalgame's back and restart keep the score of the moment,
-     * which a fall winds back */
-    if (c->state == BABAL_PLAY && !c->score_saved) {
+    if ((c->state == BABAL_PLAY || c->state == BABAL_PAUSED) && !c->score_saved) {
         add_score(c, c->player.points_counter.best_current_score, c->skill);
         c->score_saved = true;
     }
+}
+
+static void babal_save(void *ctx, uint8_t *save, uint32_t cap)
+{
+    babal_ctx *c = ctx;
+    leave_game(c);
     if (cap < SAVE_BYTES)
         return;
     memset(save, 0, SAVE_BYTES);
@@ -153,6 +159,8 @@ static void steer(babal_ctx *c, uint8_t *held, uint8_t bit, bool down, bool righ
 static void start_game(babal_ctx *c, uint32_t ms)
 {
     c->games++;
+    c->since = c->now_ms; /* its first tick counts whole, as babalgame's */
+    c->played = 0;
     /* the framework's seed (the device's hardware RNG, apps.h v1.2) folded into the game count and the
        start key's ms: entropy on the device, and still a new level each game where a host fixes it */
     c->seed = mix64(mix64(app_seed()) ^ ((uint64_t)c->games << 32) ^ ms);
@@ -205,7 +213,9 @@ static uint32_t babal_tick(void *ctx, uint32_t ms)
     c->now_ms += ms;
     if (c->state != BABAL_PLAY)
         return 200;
-    uint32_t step = ms > BABAL_STEP_MAX_MS ? BABAL_STEP_MAX_MS : ms;
+    uint32_t step = c->played + (c->now_ms - c->since < ms ? c->now_ms - c->since : ms); /* not the time it stood still */
+    c->played = 0;
+    step = step > BABAL_STEP_MAX_MS ? BABAL_STEP_MAX_MS : step;
     c->last_delta = (double)step / 1000.0;
     generate_ahead(c);
     adapter a = {c, (bb_instant)c->now_ms * 1000000};
@@ -231,6 +241,30 @@ static bool babal_key(void *ctx, int key, bool down, uint32_t ms)
 {
     babal_ctx *c = ctx;
     bb_instant t = (bb_instant)ms * 1000000;
+    bool play_on = false;
+    if (key == APP_KEY_BACK && down && c->state == BABAL_PLAY) { /* every steering key let go: none counts while it stands still */
+        for (uint8_t bit = 1; bit <= 2; bit++) {
+            if (c->left_held & bit)
+                steer(c, &c->left_held, bit, false, false, t);
+            if (c->right_held & bit)
+                steer(c, &c->right_held, bit, false, true, t);
+        }
+        c->played += pause_played(ms, c->now_ms, c->since);
+        c->state = BABAL_PAUSED;
+        return true;
+    }
+    if (c->state == BABAL_PAUSED) {
+        if (!down)
+            return false;
+        if (key == APP_KEY_BACK) {
+            leave_game(c);
+            c->state = BABAL_TITLE;
+            return true;
+        }
+        c->since = ms;
+        c->state = BABAL_PLAY; /* any other key plays on, and does what it does */
+        play_on = true;
+    }
     switch (c->state) {
     case BABAL_TITLE:
         if (!down)
@@ -254,7 +288,7 @@ static bool babal_key(void *ctx, int key, bool down, uint32_t ms)
                   || key == BABAL_KEY_JUMP4 || key == BABAL_KEY_JUMP5 || key == BABAL_KEY_JUMP6
                   || key == BABAL_KEY_JUMP7) && down)
             bb_input_jump_push_jump(&c->jump, t);
-        return false; /* the picture changes on the tick */
+        return play_on; /* the picture changes on the tick */
     default:
         if (down && ms - c->done_ms >= BABAL_DONE_MS) {
             c->state = BABAL_TITLE;
@@ -337,7 +371,8 @@ static void babal_draw(void *ctx, ls027_frame *f)
                                            "PLAY: STEER 4 6 OR SOFT 1 6, JUMP 7 8 9 \xd7 GOLD SOFT 2 5 OR ENTER"};
         babal_text(f, centred((int)strlen(help[0]), 2), 172, 2, help[0]);
         babal_text(f, centred((int)strlen(help[1]), 2), 194, 2, help[1]);
-        babal_text(f, centred((int)strlen(help[2]), 1), 220, 1, help[2]);
+        babal_text(f, centred((int)strlen(help[2]), 1), 217, 1, help[2]);
+        pause_centred(f, 230, 1, PAUSE_ARROW " IN A GAME PAUSES IT");
         return;
     }
     /* babalgame shows the score and the progress while playing, no best */
@@ -352,6 +387,8 @@ static void babal_draw(void *ctx, ls027_frame *f)
     babal_render(f, &c->level, &c->player, &hud);
     if (c->state == BABAL_DONE)
         score_list(f, c);
+    else if (c->state == BABAL_PAUSED)
+        pause_box(f);
 }
 
 const app_def babal_app = {"BABAL", sizeof(babal_ctx), babal_load, babal_start, babal_key, babal_tick,

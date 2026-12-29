@@ -8,4 +8,4 @@ endif()
 idf_component_register(
     SRCS salvobench_main.c "${SCRIPTS_C}" "${REPO}/games/salvo/salvo_app.c" "${REPO}/games/salvo/salvo_logic.c"
          "${FW}/draw.c" "${FW}/font5x7.c"
-    INCLUDE_DIRS . "${REPO}/games/salvo" "${FW}" "${REPO}/build/device-salvo")
+    INCLUDE_DIRS . "${REPO}/games/salvo" "${REPO}/games/kids" "${FW}" "${REPO}/build/device-salvo")

@@ -35,6 +35,7 @@ int main(void)
 {
     land_app.start(&c);
     show(&land_app, &c, "title");
+    stopped(&land_app, &c, 22);
     const int32_t H = 19660, V = 32767; /* docs/land.md's limits, the most that lands */
     meet("v24-h14", H, V, 0, 0, 1500);
     meet("h-14", -H, 9000, 0, 0, 1500);

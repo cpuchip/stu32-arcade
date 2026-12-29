@@ -9,7 +9,7 @@ the lost ships are read from the model's own break_rock and lose_ship as they ru
                          0.51 s inside a tick; the second game left running
   appscript.py full      seed 5: 6 picks full, 4 gentle, SOFT6 full again; the autopilot for 4,000 steps, past
                          an extra ship, then hands off to the end
-  appscript.py refuse    seed 9, a save (bests 4321 and 99, 7 games): keys the title refuses, full picked, a game left
+  appscript.py refuse    seed 9, a save (bests 4321 and 99, 7 games, night): keys the title refuses, day and night again, full picked, a game left
                          to end with nothing pressed, so both bests stay
   appscript.py midsave   seed 9, full: the autopilot until the score passes 500, then the script ends running
   appscript.py nexts NAME, appscript.py loadfile: as SALVO's
@@ -48,8 +48,8 @@ def watch(g):
 
 
 class Game:
-    def __init__(self, seed, best=(0, 0), games=0):
-        self.seed, self.best, self.games = seed, list(best), games
+    def __init__(self, seed, best=(0, 0), games=0, night=0):
+        self.seed, self.best, self.games, self.night = seed, list(best), games, night
         self.out, self.nexts, self.sound = [], [], []
         self.clock = self.tunes = self.tones = 0
         self.g = None
@@ -67,6 +67,8 @@ class Game:
             pass
         elif self.state == 'title' and k in ('4', 'S1', '6', 'S6'):
             self.full = k in ('6', 'S6')
+        elif self.state == 'title' and k == '0':
+            self.night ^= 1
         elif k == 'E' and (self.state == 'title' or at - self.end_at >= AGAIN_MS):
             self.g = watch(M.Game('f' if self.full else 'g', self.seed, self.games))
             self.games += 1
@@ -167,11 +169,12 @@ class Game:
             self.key(k, False)
 
     def save(self):
-        b = bytearray(16)
+        b = bytearray(17)
         b[0], b[1] = ord('7'), 1
         b[2:6] = self.best[0].to_bytes(4, 'little')
         b[6:10] = self.best[1].to_bytes(4, 'little')
         b[10:14] = self.games.to_bytes(4, 'little')
+        b[16] = self.night
         return b.hex()
 
     def expect(self):
@@ -240,15 +243,18 @@ def full():
     return g
 
 
-REFUSE_SAVE = ((4321, 99), 7)
+REFUSE_SAVE = ((4321, 99), 7, 1)
 
 
 def refuse():
     g = Game(9, *REFUSE_SAVE)
     g.out.append('# appscript.py refuse: seed 9, loads the save from appscript.py loadfile')
     g.tick(100)
-    for k in ('8', 'P', 'G', '0', '5'):     # the title takes only the mode keys and ENTER
+    for k in ('8', 'P', 'G', '5'):          # the title takes only the mode keys, 0 and ENTER
         g.press(k)
+    for _ in range(2):                      # day, and night again
+        g.press('0')
+        g.tick(100)
     g.press('S6')
     g.tick(100)
     g.press('E')

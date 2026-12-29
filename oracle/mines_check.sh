@@ -34,10 +34,10 @@ ok=1
 red() { echo "RED: $*"; ok=0; }
 
 for f in "$G/mines_logic.c" "$G/mines_app.c"; do
-    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
+    cc $STRICT -O2 -Wframe-larger-than=1024 -I"$G" -I"$ROOT/games/kids" -I"$FW" -c "$f" -o /dev/null || red "frame guard: $f"
 done
 build_trace() { cc $1 -I"$2" -o "$3" "$ROOT/tests/mines_trace.c" "$2/mines_logic.c" || { red "build in $2"; return 1; }; }
-build_app() { cc $SAN -DAPP_DEF=mines_app -I"$2" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/mines_app.c" \
+build_app() { cc $SAN -DAPP_DEF=mines_app -I"$2" -I"$ROOT/games/kids" -I"$FW" -o "$3" "$ROOT/sdk/runner/apprun.c" "$2/mines_app.c" \
     "$2/mines_logic.c" "$FW/draw.c" "$FW/font5x7.c" || { red "build in $2"; return 1; }; }
 build_trace "$SAN" "$G" "$B/trace" && build_trace "$STRICT -O2" "$G" "$B/trace_fast" && build_app x "$G" "$B/app" \
     || { echo "RED: build"; exit 1; }
@@ -153,7 +153,7 @@ for s in $SCRIPTS badload $(for d in $BADS; do echo badload-$d; done); do
 done
 if [ -n "${WASI_SDK:-}" ] && [ -n "${WAMRC:-}" ] && [ -n "${WAMR_TREE:-}" ]; then
     "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -mcpu=mvp -mexec-model=reactor -O2 -std=c11 -Wall -Wextra -Werror \
-        -Wno-missing-field-initializers -DAPP_DEF=mines_app -I"$G" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
+        -Wno-missing-field-initializers -DAPP_DEF=mines_app -I"$G" -I"$ROOT/games/kids" -I"$FW" -Wl,--allow-undefined -Wl,-z,stack-size=65536 \
         -o "$B/mines.wasm" "$ROOT/sdk/wasm/guest.c" "$G/mines_app.c" "$G/mines_logic.c" "$FW/draw.c" "$FW/font5x7.c" \
         && "$WAMRC" --target=x86_64 -o "$B/mines-x86.aot" "$B/mines.wasm" > "$B/wamrc.log" 2>&1 || red "4 wasm: build"
     python3 - "$B/mines-x86.aot" "$B/mines_wasm_app.c" <<'PY'

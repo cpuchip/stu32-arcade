@@ -11,39 +11,54 @@
 #define CATCH_TOP 12              /* the field's top row, under the top line */
 #define CATCH_H 228               /* the field's height */
 #define CATCH_STARS 6             /* the most at once at any level */
-#define CATCH_STAR 11             /* a star's side, px */
+#define CATCH_STAR 11             /* the side of everything that falls, px (the asteroid is drawn wider than it hits) */
 #define CATCH_BASKET_W 48
 #define CATCH_BASKET_H 14
 #define CATCH_BASKET_Y 202        /* the basket's top row, the mouth, in field px */
 #define CATCH_BX_MAX 352
-#define CATCH_SUB 16              /* a star's y is in 1/16 px */
+#define CATCH_SUB 16              /* a y is in 1/16 px */
+#define CATCH_DAZED 20            /* the steps a hit basket stands still, blinking */
+#define CATCH_LIVES_MAX 5         /* a heart gives none past this */
 
 /* the keys, as the trace names them: 4, SOFT1, 6, SOFT6 */
 enum catch_key { CATCH_K4, CATCH_KS1, CATCH_K6, CATCH_KS6, CATCH_KEYS };
 enum catch_level { CATCH_GENTLE, CATCH_MIDDLE, CATCH_FULL, CATCH_LEVELS };
 
+enum catch_kind { CATCH_A_STAR, CATCH_A_MOON, CATCH_A_COMET, CATCH_A_ROCK, CATCH_A_HEART };
+
 typedef struct {
     int16_t x, y;                 /* y in 1/16 px */
-} catch_star;
+    uint8_t kind;                 /* enum catch_kind */
+} catch_thing;
+
+/* what became of a thing in the last step, for the app's sound and pictures */
+enum catch_what { CATCH_CAUGHT, CATCH_LANDED /* on the ground */, CATCH_STRUCK /* the asteroid, a basket */,
+                  CATCH_GLANCED /* the asteroid, a blinking basket */ };
+typedef struct {
+    uint8_t what, kind;
+    int16_t x;
+} catch_event;
 
 typedef struct {
     uint64_t rng;
     uint32_t step, acc;
     uint8_t level;                /* enum catch_level */
     int16_t bx;
-    uint32_t score;
+    uint32_t score, caught;       /* points, and things caught (the pace's) */
     uint8_t lives;                /* 0 in gentle */
     uint8_t fall, max;
     uint16_t gap, count;
-    int16_t last;                 /* the x of the last star that came, -1 before any (the reach's) */
+    uint8_t came;                 /* the things that came, counted to 5 (the first five are stars) */
+    uint8_t dazed;                /* steps left standing still after an asteroid */
+    int16_t last;                 /* the x of the last star, moon or heart that came, -1 before any (the reach's) */
     bool bump, over;
-    catch_star star[CATCH_STARS];
+    catch_thing thing[CATCH_STARS];
     uint8_t n;                    /* oldest first */
     bool held[CATCH_KEYS];
     bool latch_l, latch_r;
-    /* what the last step did, for the app's sound and flashes (not part of the rules) */
-    uint8_t ev_catches, ev_misses, ev_lost, ev_ten;
-    int16_t ev_catch_x, ev_miss_x;  /* where the last catch and miss were */
+    /* what the last step did, for the app's sound and pictures (not part of the rules) */
+    catch_event ev[CATCH_STARS];
+    uint8_t nev, ev_lost, ev_ten;
 } catch_game;
 
 void catch_init(catch_game *g, int level, uint32_t seed, uint32_t game);

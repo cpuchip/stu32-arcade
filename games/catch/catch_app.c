@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* CATCH under APPS (docs/catch.md): catch the falling stars. The basket, the stars and the catches are catch_logic's;
+/* CATCH under APPS (docs/catch.md): catch the falling stars. The basket, what falls and the catches are catch_logic's;
  * this file turns keys and the clock into its keys and ticks, keeps the bests, sounds the events, and draws, with
  * nothing to read in play. */
 #include <string.h>
@@ -8,29 +8,108 @@
 #include "catch_logic.h"
 #include "draw.h"
 #include "kids_draw.h"
+#include "pause.h"
 
-enum { TITLE, PLAY, OVER };
+enum { TITLE, PLAY, OVER, PAUSED };
 #define SAVE_MAGIC 'K'
 #define SAVE_VERSION 1
-#define SAVE_BYTES 20    /* magic, version, best gentle, middle, full (4 each), games (4), 2 zeros */
+#define SAVE_BYTES 21    /* magic, version, best gentle, middle, full (4 each), games (4), 2 zeros, night */
+#define SAVE_V1_BYTES 20 /* the save from before night, which ends at the zeros */
 #define AGAIN_MS 500     /* the end takes ENTER after this */
 #define FLASH_STEPS 4
+#define BURST_STEPS 8
+#define RISE_STEPS 16
+#define BURSTS 8
+
+/* the steps of a tick, folded: what is heard */
+enum { S_STAR = 1, S_MOON = 2, S_COMET = 4, S_HEART = 8, S_LAND = 16, S_LOST = 32, S_TEN = 64, S_BUMP = 128, S_DAZED = 256,
+       S_BROKE = 512, S_END = 1024 };
+
+typedef struct {
+    int16_t x, y;        /* screen px */
+    uint8_t dots, left;  /* how many fly, and the steps it still shows */
+} burst;
 
 typedef struct {
     int state;
+    uint32_t played;     /* what a stop left of a tick, for the next one (pause_played) */
     uint8_t level;       /* picked on the title; it opens on gentle */
     uint32_t seed;
     uint32_t best[CATCH_LEVELS], games; /* kept */
+    bool night;          /* kept */
     uint32_t now, started, end_at;
     catch_game g;
     int16_t flash_x;     /* a catch's ring of dots, over the basket */
     uint8_t flash;
-    int16_t fade_x;      /* a gentle miss, fading at the bottom */
-    uint8_t fade;
-    uint8_t sound;       /* the steps of a tick, folded: 1 catch, 2 miss, 4 life, 8 ten, 16 bump, 32 end */
+    burst b[BURSTS];     /* what hit the ground, or the basket */
+    int16_t rise_x;      /* a moon's 3 or a comet's 10, rising from the basket */
+    uint8_t rise, rise_points;
+    uint16_t sound;
     uint32_t tune_until; /* while a tune plays, no beep starts */
 } catch_ctx;
 
+/* moon: 11 x 11 */
+static const uint8_t MOON[] = {
+    0xf0, 0x00,  /* ....####... */
+    0x3c, 0x00,  /* ..####..... */
+    0x1e, 0x00,  /* .####...... */
+    0x0e, 0x00,  /* .###....... */
+    0x0f, 0x00,  /* ####....... */
+    0x0f, 0x00,  /* ####....... */
+    0x0f, 0x00,  /* ####....... */
+    0x0e, 0x02,  /* .###.....#. */
+    0x1e, 0x03,  /* .####...##. */
+    0xfc, 0x01,  /* ..#######.. */
+    0xf0, 0x00,  /* ....####... */
+};
+/* heart: 11 x 11 */
+static const uint8_t HEART[] = {
+    0x8e, 0x03,  /* .###...###. */
+    0xff, 0x07,  /* ########### */
+    0xff, 0x07,  /* ########### */
+    0xff, 0x07,  /* ########### */
+    0xff, 0x07,  /* ########### */
+    0xfe, 0x03,  /* .#########. */
+    0xfc, 0x01,  /* ..#######.. */
+    0xf8, 0x00,  /* ...#####... */
+    0x70, 0x00,  /* ....###.... */
+    0x20, 0x00,  /* .....#..... */
+    0x00, 0x00,  /* ........... */
+};
+/* comet: 11 x 11, its tail in lines */
+static const uint8_t COMET[] = {
+    0x00, 0x00,  /* ........... */
+    0x00, 0x00,  /* ........... */
+    0x00, 0x00,  /* ........... */
+    0x70, 0x00,  /* ....###.... */
+    0xfc, 0x01,  /* ..#######.. */
+    0xfe, 0x03,  /* .#########. */
+    0xfe, 0x03,  /* .#########. */
+    0xfe, 0x03,  /* .#########. */
+    0xfe, 0x03,  /* .#########. */
+    0xfc, 0x01,  /* ..#######.. */
+    0x70, 0x00,  /* ....###.... */
+};
+/* rock: 17 x 17, around the 11 that hit */
+static const uint8_t ROCK[] = {
+    0xe0, 0x07, 0x00,  /* .....######...... */
+    0xf8, 0x1f, 0x00,  /* ...##########.... */
+    0xfc, 0x3f, 0x00,  /* ..############... */
+    0x1e, 0x7f, 0x00,  /* .####...#######.. */
+    0x0e, 0x7e, 0x00,  /* .###.....######.. */
+    0x0f, 0xfe, 0x00,  /* ####.....#######. */
+    0x1f, 0xff, 0x01,  /* #####...######### */
+    0xff, 0xff, 0x01,  /* ################# */
+    0xff, 0xe7, 0x01,  /* ###########..#### */
+    0xff, 0xc3, 0x01,  /* ##########....### */
+    0xe7, 0xc3, 0x01,  /* ###..#####....### */
+    0xc3, 0xe7, 0x00,  /* ##....#####..###. */
+    0xe7, 0xff, 0x00,  /* ###..###########. */
+    0xfe, 0x7f, 0x00,  /* .##############.. */
+    0xfc, 0x3b, 0x00,  /* ..########.###... */
+    0xf8, 0x1f, 0x00,  /* ...##########.... */
+    0xe0, 0x03, 0x00,  /* .....#####....... */
+};
 /* star: 11 x 11 */
 static const uint8_t STAR[] = {
     0x20, 0x00,  /* .....#..... */
@@ -59,11 +138,13 @@ static uint32_t get32(const uint8_t *b)
 static void app_load_cb(void *ctx, const uint8_t *save, uint32_t n)
 {
     catch_ctx *c = ctx;
-    if (n < SAVE_BYTES || save[0] != SAVE_MAGIC || save[1] != SAVE_VERSION || save[18] || save[19])
+    if (n < SAVE_V1_BYTES || save[0] != SAVE_MAGIC || save[1] != SAVE_VERSION || save[18] || save[19]
+        || (n >= SAVE_BYTES && save[20] > 1))
         return;          /* taken whole or not at all */
     for (int i = 0; i < CATCH_LEVELS; i++)
         c->best[i] = get32(save + 2 + 4 * i);
     c->games = get32(save + 14);
+    c->night = n >= SAVE_BYTES && save[20];
 }
 
 static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
@@ -77,6 +158,7 @@ static void app_save_cb(void *ctx, uint8_t *save, uint32_t cap)
     for (int i = 0; i < CATCH_LEVELS; i++)
         put32(save + 2 + 4 * i, c->best[i]);
     put32(save + 14, c->games);
+    save[20] = c->night;
 }
 
 static void app_start_cb(void *ctx)
@@ -95,9 +177,11 @@ static void app_stop_cb(void *ctx)
 static void new_game(catch_ctx *c, uint32_t at)
 {
     catch_init(&c->g, c->level, c->seed, c->games++);
-    c->flash = c->fade = 0;
+    c->flash = c->rise = 0;
+    memset(c->b, 0, sizeof c->b);
     c->tune_until = 0;
     c->started = at;
+    c->played = 0;
     c->state = PLAY;
 }
 
@@ -115,9 +199,23 @@ static int key_of(int key)
 static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
 {
     catch_ctx *c = ctx;
-    if (c->state == PLAY) {
+    bool playing = c->state == PLAY || c->state == PAUSED;
+    if (down && (key == APP_KEY_BACK || (key == APP_KEY_ENTER && playing))) { /* ENTER stops a game too (Michael's ask) */
+        if (c->state == TITLE || (c->state == OVER && ms - c->end_at < AGAIN_MS))
+            return false;
+        if (c->state == PLAY)
+            c->played += pause_played(ms, c->now, c->started);
+        c->state = c->state == PLAY ? PAUSED : TITLE;
+        return true;
+    }
+    if (playing) {
+        bool play_on = down && c->state == PAUSED; /* any other key plays on, and does what it does */
+        if (play_on) {
+            c->state = PLAY;
+            c->started = ms;
+        }
         catch_key(&c->g, key_of(key), down);
-        return false; /* the picture changes on the step */
+        return play_on; /* the picture changes on the step */
     }
     if (!down)
         return false;
@@ -133,6 +231,10 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
         c->level++;
         return true;
     }
+    if (c->state == TITLE && key == APP_KEY_0) {
+        c->night = !c->night;
+        return true;
+    }
     if (key == APP_KEY_ENTER && (c->state == TITLE || ms - c->end_at >= AGAIN_MS)) {
         new_game(c, ms);
         return true;
@@ -140,26 +242,52 @@ static bool app_key_cb(void *ctx, int key, bool down, uint32_t ms)
     return false;
 }
 
-/* after each step: the flashes age and start, the step's sounds are noted, the best kept */
+static void burst_at(catch_ctx *c, int x, int y, int dots)
+{
+    burst *b = &c->b[0];
+    for (int i = 1; i < BURSTS; i++) /* a free one, or the oldest */
+        if (c->b[i].left < b->left)
+            b = &c->b[i];
+    *b = (burst){(int16_t)x, (int16_t)y, (uint8_t)dots, BURST_STEPS};
+}
+
+/* after each step: the flashes and bursts age and start, the step's sounds are noted, the best kept */
 static void each_step(const catch_game *g, void *arg)
 {
+    static const uint16_t heard[] = {[CATCH_A_STAR] = S_STAR, [CATCH_A_MOON] = S_MOON, [CATCH_A_COMET] = S_COMET,
+                                     [CATCH_A_HEART] = S_HEART};
     catch_ctx *c = arg;
     if (c->flash)
         c->flash--;
-    if (c->fade)
-        c->fade--;
-    if (g->ev_catches) {
-        c->flash = FLASH_STEPS;
-        c->flash_x = g->bx;
-    }
-    if (g->ev_misses && g->level == CATCH_GENTLE) {
-        c->fade = FLASH_STEPS;
-        c->fade_x = g->ev_miss_x;
+    if (c->rise)
+        c->rise--;
+    for (int i = 0; i < BURSTS; i++)
+        if (c->b[i].left)
+            c->b[i].left--;
+    for (int i = 0; i < g->nev; i++) {
+        const catch_event *e = &g->ev[i];
+        if (e->what == CATCH_CAUGHT) {
+            c->flash = FLASH_STEPS;
+            c->flash_x = g->bx;
+            if (e->kind == CATCH_A_MOON || e->kind == CATCH_A_COMET) {
+                c->rise = RISE_STEPS;
+                c->rise_x = e->x;
+                c->rise_points = e->kind == CATCH_A_MOON ? 3 : 10;
+            }
+            c->sound |= heard[e->kind];
+        } else if (e->what == CATCH_LANDED) {
+            burst_at(c, e->x + 5, LS027_H - 3, e->kind == CATCH_A_STAR ? 11 : e->kind == CATCH_A_ROCK ? 9 : 5);
+            if (e->kind == CATCH_A_STAR)
+                c->sound |= S_LAND;
+        } else {
+            burst_at(c, e->x + 5, CATCH_TOP + CATCH_BASKET_Y, e->what == CATCH_STRUCK && g->level == CATCH_FULL ? 16 : 9);
+            if (e->what == CATCH_STRUCK)
+                c->sound |= g->level == CATCH_FULL ? S_BROKE : S_DAZED;
+        }
     }
     if (g->score > c->best[g->level])
         c->best[g->level] = g->score;
-    c->sound |= (uint8_t)((g->ev_catches ? 1 : 0) | (g->ev_misses ? 2 : 0) | (g->ev_lost ? 4 : 0) | (g->ev_ten ? 8 : 0)
-                          | (g->bump ? 16 : 0) | (g->over ? 32 : 0));
+    c->sound |= (uint16_t)((g->ev_lost ? S_LOST : 0) | (g->ev_ten ? S_TEN : 0) | (g->bump ? S_BUMP : 0) | (g->over ? S_END : 0));
 }
 
 static uint32_t app_tick_cb(void *ctx, uint32_t ms)
@@ -168,27 +296,35 @@ static uint32_t app_tick_cb(void *ctx, uint32_t ms)
     c->now += ms;
     if (c->state != PLAY)
         return 100;
-    uint32_t dt = c->now - c->started < ms ? c->now - c->started : ms; /* not the time before the game began */
+    uint32_t dt = c->played + (c->now - c->started < ms ? c->now - c->started : ms); /* not the time before the game began, or went on */
+    c->played = 0;
     c->sound = 0;
     catch_tick(&c->g, dt, each_step, c);
-    static const uint16_t end[] = {392, 120, 0, 40, 330, 120, 0, 40, 262, 300}; /* (hz, ms); 0: a rest */
-    static const uint16_t lost[] = {330, 100, 262, 160};
-    static const uint16_t ten[] = {523, 100, 659, 100, 784, 200};
-    if (c->sound & 32) {
-        app_tune(end, 5);
-        c->tune_until = c->now + 620;
-    } else if (c->sound & 4) {
-        app_tune(lost, 2);
-        c->tune_until = c->now + 260;
-    } else if (c->sound & 8) {
-        app_tune(ten, 3);
-        c->tune_until = c->now + 400;
+    /* (hz, ms), 0 a rest; the first that was heard plays */
+    static const struct {
+        uint16_t heard, long_ms, n, notes[10];
+    } tunes[] = {
+        {S_END, 620, 5, {392, 120, 0, 40, 330, 120, 0, 40, 262, 300}},
+        {S_BROKE, 340, 3, {330, 60, 196, 80, 110, 200}},
+        {S_LOST, 260, 2, {330, 100, 262, 160}},
+        {S_DAZED, 280, 4, {220, 60, 165, 60, 220, 60, 165, 100}},
+        {S_HEART, 300, 3, {659, 80, 880, 80, 1047, 140}},
+        {S_COMET, 240, 4, {784, 40, 1047, 40, 1319, 40, 1568, 120}},
+        {S_TEN, 400, 3, {523, 100, 659, 100, 784, 200}},
+        {S_MOON, 100, 2, {1047, 40, 1319, 60}},
+    };
+    size_t t = 0;
+    while (t < sizeof tunes / sizeof tunes[0] && !(c->sound & tunes[t].heard))
+        t++;
+    if (t < sizeof tunes / sizeof tunes[0]) {
+        app_tune(tunes[t].notes, (uint8_t)tunes[t].n);
+        c->tune_until = c->now + tunes[t].long_ms;
     } else if (c->now >= c->tune_until) {
-        if (c->sound & 1)
+        if (c->sound & S_STAR)
             app_beep(1047, 30);
-        else if (c->sound & 16)
+        else if (c->sound & S_BUMP)
             app_beep(100, 10);
-        else if (c->sound & 2)
+        else if (c->sound & S_LAND)
             app_beep(196, 30);
     }
     if (c->g.over) {
@@ -225,18 +361,56 @@ static void ring(ls027_frame *f, int cx, int cy)
         draw_fill(f, cx + d[i][0] - 1, cy + d[i][1] - 1, 2, 2, DRAW_DARK);
 }
 
+/* one of the things that fall, its 11 x 11 at (x, y) */
+static void thing(ls027_frame *f, int kind, int x, int y)
+{
+    static const uint8_t *const art[] = {[CATCH_A_STAR] = STAR, [CATCH_A_MOON] = MOON, [CATCH_A_COMET] = COMET,
+                                         [CATCH_A_HEART] = HEART};
+    if (kind == CATCH_A_ROCK) {
+        draw_blit(f, x - 3, y - 3, ROCK, 17, 17, DRAW_OR);
+        return;
+    }
+    draw_blit(f, x, y, art[kind], CATCH_STAR, CATCH_STAR, DRAW_OR);
+    if (kind == CATCH_A_COMET)          /* its tail */
+        for (int i = 0; i < 4; i++)
+            draw_line(f, x + 2 + 2 * i, y + 1 - 3 * (i & 1), x + 3 + 2 * i, y - 12 - 7 * (i & 1), 1);
+}
+
+/* a burst's dots, thrown up and out and falling back */
+static void burst_draw(ls027_frame *f, const burst *b)
+{
+    static const int8_t v[16][2] = {{0, -11}, {-5, -10}, {5, -10}, {-10, -8}, {10, -8}, {-14, -5}, {14, -5}, {-3, -15}, {3, -15},
+                                    {-8, -13}, {8, -13}, {-13, -10}, {13, -10}, {-17, -8}, {17, -8}, {0, -18}}; /* 1/4 px a step */
+    int t = BURST_STEPS - b->left + 1;
+    for (int i = 0; i < b->dots; i++)
+        draw_fill(f, b->x + v[i][0] * t / 4 - 1, b->y + (v[i][1] * t + t * t) / 4 - 1, 2, 2, DRAW_DARK);
+}
+
 static void draw_play(ls027_frame *f, const catch_ctx *c)
 {
     const catch_game *g = &c->g;
     for (int i = 0; i < g->n; i++) {
-        int y = g->star[i].y >= 0 ? g->star[i].y / CATCH_SUB : -((-g->star[i].y + CATCH_SUB - 1) / CATCH_SUB);
-        draw_blit(f, g->star[i].x, CATCH_TOP + y, STAR, CATCH_STAR, CATCH_STAR, DRAW_OR);
+        int y = g->thing[i].y >= 0 ? g->thing[i].y / CATCH_SUB : -((-g->thing[i].y + CATCH_SUB - 1) / CATCH_SUB);
+        thing(f, g->thing[i].kind, g->thing[i].x, CATCH_TOP + y);
     }
-    basket(f, g->bx + 4, CATCH_TOP + CATCH_BASKET_Y, CATCH_BASKET_W - 8, CATCH_BASKET_H);   /* drawn as wide as it catches */
+    if (!(g->dazed / 2 & 1))                            /* drawn as wide as it catches; dazed, it blinks */
+        basket(f, g->bx + 4, CATCH_TOP + CATCH_BASKET_Y, CATCH_BASKET_W - 8, CATCH_BASKET_H);
+    if (g->dazed && g->level != CATCH_FULL) {           /* three dots going round over it */
+        static const int8_t round[12][2] = {{18, 0}, {16, 2}, {9, 3}, {0, 4}, {-9, 3}, {-16, 2},
+                                            {-18, 0}, {-16, -2}, {-9, -3}, {0, -4}, {9, -3}, {16, -2}};
+        for (int i = 0; i < 3; i++) {
+            const int8_t *d = round[(4 * i + CATCH_DAZED - g->dazed) % 12];
+            draw_fill(f, g->bx + 23 + d[0], CATCH_TOP + CATCH_BASKET_Y - 9 + d[1], 2, 2, DRAW_DARK);
+        }
+    }
     if (c->flash)
         ring(f, c->flash_x + CATCH_BASKET_W / 2, CATCH_TOP + CATCH_BASKET_Y - 4);
-    if (c->fade & 1)                                    /* a gentle miss blinks at the bottom as it goes */
-        draw_blit(f, c->fade_x, LS027_H - CATCH_STAR, STAR, CATCH_STAR, CATCH_STAR, DRAW_OR);
+    for (int i = 0; i < BURSTS; i++)
+        if (c->b[i].left)
+            burst_draw(f, &c->b[i]);
+    if (c->rise && !g->over)
+        draw_text(f, c->rise_x - (c->rise_points > 9 ? 6 : 0), CATCH_TOP + 172 - 2 * (RISE_STEPS - c->rise), 2,
+                  c->rise_points > 9 ? "10" : "3", 1);
 
     /* the top line, over anything that fell into it */
     draw_fill(f, 0, 0, LS027_W, CATCH_TOP, DRAW_LIGHT);
@@ -249,17 +423,22 @@ static void draw_play(ls027_frame *f, const catch_ctx *c)
 
 static void draw_title(ls027_frame *f, const catch_ctx *c)
 {
-    /* each level's picture: its stars and its lives */
-    static const int8_t at[CATCH_LEVELS][4][2] = {
-        {{55, 24}}, {{30, 20}, {80, 34}}, {{16, 18}, {50, 40}, {80, 10}, {98, 56}}};
-    static const uint8_t stars[CATCH_LEVELS] = {1, 2, 4};
+    /* each level's picture: what falls in it, and its lives */
+    static const struct {
+        uint8_t kind, x, y;
+    } at[CATCH_LEVELS][6] = {
+        {{CATCH_A_STAR, 30, 24}, {CATCH_A_MOON, 78, 32}},
+        {{CATCH_A_STAR, 30, 20}, {CATCH_A_MOON, 92, 24}, {CATCH_A_STAR, 60, 34}, {CATCH_A_ROCK, 14, 42}},
+        {{CATCH_A_STAR, 14, 22}, {CATCH_A_MOON, 74, 14}, {CATCH_A_COMET, 48, 32}, {CATCH_A_ROCK, 16, 48}, {CATCH_A_STAR, 78, 36},
+         {CATCH_A_ROCK, 98, 34}}};
+    static const uint8_t things[CATCH_LEVELS] = {2, 4, 6};
     centred(f, 14, 5, "CATCH");
     for (int m = 0; m < CATCH_LEVELS; m++) {
         int x = 14 + 126 * m;
         kids_choice(f, x, 66, 120, 80, c->level == m);
         basket(f, x + 36, 124, 48, 14);
-        for (int i = 0; i < stars[m]; i++)
-            draw_blit(f, x + at[m][i][0], 66 + at[m][i][1], STAR, CATCH_STAR, CATCH_STAR, DRAW_OR);
+        for (int i = 0; i < things[m]; i++)
+            thing(f, at[m][i].kind, x + at[m][i].x, 66 + at[m][i].y);
         for (int i = 0; i < (m == CATCH_MIDDLE ? 5 : m == CATCH_FULL ? 3 : 0); i++)
             basket(f, x + 6 + 16 * i, 70, 13, 7);
         kids_marks(f, x + 60, 150, m + 1);
@@ -274,13 +453,14 @@ static void draw_title(ls027_frame *f, const catch_ctx *c)
     x += 10;
     kids_keycap(f, x, 176, "6", 1);
     kids_c_ends(f, 36, 206);
+    pause_key(f, 90, 206);
+    night_key(f, 336, 10, c->night);
     if (c->now / 500 % 2 == 0)
         kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 206, "ENTER", 1);
 }
 
-static void app_draw_cb(void *ctx, ls027_frame *f)
+static void draw_all(ls027_frame *f, const catch_ctx *c)
 {
-    catch_ctx *c = ctx;
     draw_clear(f);
     if (c->state == TITLE) {
         draw_title(f, c);
@@ -297,7 +477,17 @@ static void app_draw_cb(void *ctx, ls027_frame *f)
         kids_score(f, 200 - kids_score_width(best, 140, 2) / 2, 112, best, 140, 2);
         if (c->now - c->end_at >= AGAIN_MS && c->now / 500 % 2 == 0)
             kids_keycap(f, (LS027_W - kids_keycap(f, 0, 0, "ENTER", 0)) / 2, 140, "ENTER", 1);
+    } else if (c->state == PAUSED) {
+        pause_box(f);
     }
+}
+
+static void app_draw_cb(void *ctx, ls027_frame *f)
+{
+    const catch_ctx *c = ctx;
+    draw_all(f, c);
+    if (c->night)
+        night_turn(f);
 }
 
 const app_def catch_app = {"CATCH", sizeof(catch_ctx), app_load_cb, app_start_cb, app_key_cb, app_tick_cb,

@@ -10,6 +10,7 @@ int main(int argc, char **argv)
     char name[40];
     APP.start(&c);
     show(&APP, &c, "title");
+    stopped(&APP, &c, 22);
     for (int i = 1; i < argc; i++) {
         uint32_t v = 0;
         for (const char *d = argv[i]; *d; d++)

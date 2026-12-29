@@ -3,7 +3,7 @@ name = AIM
 folder = GAMES
 app = aim_app
 sources = games/aim/aim_logic.c games/aim/aim_app.c
-include = games/aim
+include = games/aim games/kids
 flags =
 author = arcade (the games seat)
 # MIT (abacus decision 61)

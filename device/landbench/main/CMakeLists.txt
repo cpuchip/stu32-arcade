@@ -8,4 +8,4 @@ endif()
 idf_component_register(
     SRCS landbench_main.c "${SCRIPTS_C}" "${REPO}/games/land/land_app.c" "${REPO}/games/land/land_logic.c"
          "${FW}/draw.c" "${FW}/font5x7.c"
-    INCLUDE_DIRS . "${REPO}/games/land" "${FW}" "${REPO}/build/device-land")
+    INCLUDE_DIRS . "${REPO}/games/land" "${REPO}/games/kids" "${FW}" "${REPO}/build/device-land")
